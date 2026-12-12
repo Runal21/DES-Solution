@@ -1,69 +1,64 @@
-{% extends "index.html"%}
-{%block main_content%}
-{%load static%}
-<style>
-  .fb_container {
-    margin: 20px auto;
-    max-width: 800px;
-    padding: 20px;
-    background-color: #f9f9f9;
-    border: 1px solid #ddd;
-    border-radius: 5px;
-  }
-  
-  .fb_container h1 {
-    text-align: center;
-    margin-bottom: 20px;
-  }
-  
-  .feedback {
-    margin-bottom: 30px;
-    padding: 15px;
-    background-color: #fff;
-    border: 1px solid #ddd;
-    border-radius: 5px;
-  }
-  
-  .feedback p {
-    margin: 5px 0;
-  }
-  
-  .feedback ul {
-    list-style: none;
-    padding: 0;
-  }
-  
-  .feedback ul li {
-    margin-left: 20px;
-  }
-  
-  .feedback ul li:first-child {
-    margin-left: 0;
-  }
-  
-  .feedback strong {
-    font-weight: bold;
-  }
-</style>
-<body>
-<div class="fb_container">
-  <h1>Feedback</h1>
-  {% for feedback, replies in feedback_with_replies %}
-    <div class="feedback">
-      <p><strong>User:</strong> {{ feedback.fb_uname }}</p>
-      <p><strong>Email:</strong> {{ feedback.fb_email }}</p>
-      <p><strong>Content:</strong> {{ feedback.fb_content }}</p>
-      <p><strong>Replies:</strong></p>
-      <ul>
-        {% for reply in replies %}
-          <li>{{ reply.fbr_reply_content }}</li>
-        {% endfor %}
-      </ul>
+{% extends "index.html" %}
+{% block title %}Feedback Board — DES Solution 2.0{% endblock %}
+
+{% block main_content %}
+<div class="des-container">
+  <section class="page-head reveal">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:1rem;">
+      <div>
+        <span class="eyebrow">Public Accountability</span>
+        <h1 style="margin-top:.55rem;">Citizen Feedback &amp; Officer Replies</h1>
+        <p class="subtitle">Transparent log of citizen reports and municipal officer resolutions.</p>
+      </div>
+      {% if user.is_authenticated and not user.is_staff %}
+      <a href="{% url 'feedbackform' %}" class="btn btn-primary">+ Submit Feedback</a>
+      {% endif %}
     </div>
-  {% endfor %}
+  </section>
 
+  {% if feedback_with_replies %}
+  <div style="display:flex; flex-direction:column; gap:1.15rem;">
+    {% for feedback, replies in feedback_with_replies %}
+    <div class="glass-card reveal">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:.75rem; margin-bottom:.75rem;">
+        <div>
+          <span class="badge-pill badge-dry">@{{ feedback.fb_uname }}</span>
+          <span style="font-size:.82rem; color:var(--text-muted); margin-left:.5rem;">{{ feedback.fb_email }}</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:.75rem;">
+          <span style="font-size:.82rem; color:var(--text-muted);">{{ feedback.fb_timestamp|date:"d M Y, H:i" }}</span>
+          {% if user.is_staff %}
+          <a href="{% url 'submit_admin_reply_id' feedback_id=feedback.id %}" class="btn btn-primary" style="padding:.4rem .85rem; font-size:.82rem;">Reply</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <p style="margin:0; color:var(--text-primary); line-height:1.65; white-space:pre-line;">{{ feedback.fb_content }}</p>
+
+      {% if replies %}
+      <div style="margin-top:1rem; padding-top:.85rem; border-top:1px solid var(--border-glass); display:flex; flex-direction:column; gap:.65rem;">
+        {% for reply in replies %}
+        <div style="background:rgba(16, 185, 129, 0.08); border:1px solid rgba(16, 185, 129, 0.25); border-radius:10px; padding:.75rem 1rem;">
+          <div style="display:flex; justify-content:space-between; font-size:.8rem; color:var(--emerald-bright); margin-bottom:.3rem;">
+            <strong>Officer @{{ reply.fbr_admin.username }}</strong>
+            <span style="color:var(--text-muted);">{{ reply.fbr_timestamp|date:"d M Y, H:i" }}</span>
+          </div>
+          <p style="margin:0; color:var(--text-secondary); font-size:.92rem; line-height:1.55;">{{ reply.fbr_reply_content }}</p>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="glass-card reveal" style="text-align:center; padding:3rem 1.5rem;">
+    <h3>No feedback submitted yet</h3>
+    <p style="color:var(--text-muted); margin:.5rem 0 1.25rem;">Citizen submissions and ward officer replies will appear here.</p>
+    {% if user.is_authenticated and not user.is_staff %}
+    <a href="{% url 'feedbackform' %}" class="btn btn-primary">Submit First Feedback</a>
+    {% endif %}
+  </div>
+  {% endif %}
 </div>
-</body>
-{%endblock main_content%}
-
-
+{% endblock %}

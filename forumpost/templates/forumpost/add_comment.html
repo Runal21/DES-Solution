@@ -1,64 +1,25 @@
-{% extends "index.html"%}
-{%block main_content%}
-{%load static%}
-<style>
-  /* Form container */
-  .comment-form-container {
-    max-width: 600px;
-    margin: 0 auto;
-    padding: 20px;
-    background-color: #f9f9f9;
-    border-radius: 10px;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
-  }
-  
-  /* Form heading */
-  .comment-form-container h2 {
-    font-size: 24px;
-    margin-bottom: 20px;
-    color: #333;
-  }
-  
-  /* Form labels */
-  .comment-form-container label {
-    display: block;
-    margin-bottom: 5px;
-    color: #333;
-  }
-  
-  /* Form textarea */
-  .comment-form-container textarea {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    resize: vertical;
-  }
-  
-  /* Form submit button */
-  .comment-form-container input[type="submit"] {
-    background-color: #007bff;
-    color: #fff;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-  }
-  
-  .comment-form-container input[type="submit"]:hover {
-    background-color: #0056b3;
-  }
-  
-</style>
+{% extends "index.html" %}
+{% block title %}Reply to {{ post.fp_title }} — DES Solution 2.0{% endblock %}
 
-<div class="comment-form-container">
-  <h2>Add a Comment</h2>
-  <form method="post" action="{% url 'add_comment' pk=post.pk %}">
+{% block main_content %}
+<div class="des-container" style="max-width:720px;">
+  <section class="page-head reveal">
+    <span class="eyebrow">Forum Reply</span>
+    <h1 style="margin-top:.55rem;">Reply to "{{ post.fp_title }}"</h1>
+    <p class="subtitle">Originally posted by @{{ post.fp_author.username }} on {{ post.fp_created_at|date:"d M Y" }}.</p>
+  </section>
+
+  <form method="post" action="{% url 'add_comment' pk=post.pk %}" class="glass-card reveal" style="display:flex; flex-direction:column; gap:1.1rem;">
     {% csrf_token %}
-    <label for="cmfp_content">Comment:</label><br>
-    <textarea id="cmfp_content" name="cmfp_content" rows="4" cols="50"></textarea><br>
-    <input type="submit" value="Submit">
+    <div>
+      <label for="cmfp_content" class="des-label">Your Reply</label>
+      <textarea id="cmfp_content" name="cmfp_content" rows="5" class="des-input" placeholder="Share helpful advice or feedback..." required></textarea>
+    </div>
+
+    <div style="display:flex; gap:.8rem; flex-wrap:wrap;">
+      <button type="submit" class="btn btn-primary">Post Reply</button>
+      <a href="{% url 'post_detail' pk=post.pk %}" class="btn btn-secondary">Back to Thread</a>
+    </div>
   </form>
 </div>
-{%endblock%}
+{% endblock %}

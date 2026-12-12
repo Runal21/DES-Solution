@@ -1,123 +1,51 @@
-{% extends "index.html"%}
-{%block main_content%}
-{%load static%}
-<style>
-  /* General Styles */
-.fp-headpage {
-    font-family: Arial, sans-serif;
-    background-image: url('your-background-image-url.jpg');
-    background-size: cover;
-    background-position: center;
-    margin: 0;
-    padding: 0;
-    color: #333; /* Default text color */
-    position: relative; /* Add position relative */
-}
+{% extends "index.html" %}
+{% block title %}Community Forum — DES Solution 2.0{% endblock %}
 
-.fp-headpage .container {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 20px;
-}
+{% block main_content %}
+<div class="des-container">
+  <section class="page-head reveal">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:1rem;">
+      <div>
+        <span class="eyebrow">Citizen &amp; Officer Forum</span>
+        <h1 style="margin-top:.55rem;">Ward Discussions &amp; Best Practices</h1>
+        <p class="subtitle">Collaborate on neighborhood segregation drives, composting troubleshooting, and e-waste collection schedules.</p>
+      </div>
+      {% if user.is_authenticated %}
+      <a href="{% url 'create_post' %}" class="btn btn-primary">+ New Discussion</a>
+      {% else %}
+      <a href="{% url 'login' %}" class="btn btn-secondary">Sign in to Post</a>
+      {% endif %}
+    </div>
+  </section>
 
-.fp-headpage .headlist-of-forumpost {
-    font-size: 52px;
-    margin-bottom: 20px;
-    color: #fff; /* White text color */
-}
-
-.fp-headpage .create-fp {
-    position: absolute;
-    top: 20px; /* Adjust top position */
-    right: 20px; /* Adjust right position */
-    color: #fff;
-    background-color: #007bff;
-    border: none;
-    border-radius: 4px;
-    text-align: center;
-    padding: 10px 20px;
-    font-size: 18px;
-    text-decoration: none;
-    transition: background-color 0.3s ease;
-}
-
-.fp-headpage .create-fp:hover {
-    background-color: #0056b3;  
-}
-
-.fp-headpage .list-of-fp {
-    list-style: none;
-    padding: 0;
-}
-
-.fp-headpage .fp-title {
-    color:#80ffff;
-    font-size: 24px;
-    text-decoration: none;
-    font-size:25px;
-    font-weight: 500;
-    font-family: 'Roboto', sans-serif;
-    transition: color 0.3s ease;
-}
-
-.fp-headpage .fp-title:hover {
-    color: #0056b3;
-}
-
-.fp-headpage .info-small-fp {
-    color: #fff; /* White text color */
-    font-size: 14px;
-    margin-top: 5px;
-}
-
-.fp-headpage li {
-    margin-bottom: 20px;
-}
-
-.fp-headpage hr {
-    border: 0;
-    border-top: 1px solid #fff; /* White border color */
-    margin: 10px 0;
-}
-
-/* Animation Styles */
-.fp-headpage .list-item-animate {
-    transition: transform 0.3s ease;
-}
-
-.fp-headpage .list-item-animate.clicked {
-    transform: translateX(20px); /* Adjust as needed */
-}
-
-</style>
-{% if user.is_authenticated%}
-<body>
-<div class="fp-headpage">
-  <h1 class="headlist-of-forumpost">Forum Posts</h1>
-  <a class="create-fp" href="{% url 'create_post' %}">Create Post</a>
-  <ul class="list-of-fp">
+  {% if posts %}
+  <div class="grid-2">
     {% for post in posts %}
-      <li>
-        <a class="fp-title" href="{% url 'post_detail' pk=post.pk%}">{{ post.fp_title }}</a>
-        <p class="info-small-fp">Author: {{ post.fp_author.username }} | Created at: {{ post.fp_created_at }}</p>
-        <hr>
-      </li>
-    {%endfor%}
-  </ul>
+    <article class="glass-card reveal" style="display:flex; flex-direction:column; justify-content:space-between; gap:1rem;">
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:.5rem; font-size:.82rem; color:var(--text-muted); margin-bottom:.65rem;">
+          <span class="badge-pill badge-dry">@{{ post.fp_author.username }}</span>
+          <span>{{ post.fp_created_at|date:"d M Y, H:i" }}</span>
+        </div>
+        <h3 style="margin:0 0 .55rem;">
+          <a href="{% url 'post_detail' pk=post.pk %}" style="color:var(--text-primary); text-decoration:none;">{{ post.fp_title }}</a>
+        </h3>
+        <p style="color:var(--text-secondary); margin:0; line-height:1.6;">{{ post.fp_content|truncatewords:36 }}</p>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-top:.65rem; border-top:1px solid var(--border-glass);">
+        <a href="{% url 'post_detail' pk=post.pk %}" class="btn btn-secondary" style="padding:.45rem .9rem; font-size:.85rem;">Open Thread &rarr;</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="glass-card reveal" style="text-align:center; padding:3rem 1.5rem;">
+    <h3>No discussions started yet</h3>
+    <p style="color:var(--text-muted); margin:.5rem 0 1.25rem;">Start a conversation on local waste collection or composting tips.</p>
+    {% if user.is_authenticated %}
+    <a href="{% url 'create_post' %}" class="btn btn-primary">Create First Post</a>
+    {% endif %}
+  </div>
+  {% endif %}
 </div>
-</body>
-<script>
-  // Get all list items
-const listItems = document.querySelectorAll('.fp-headpage .list-item-animate');
-
-// Add click event listener to each list item
-listItems.forEach(item => {
-    item.addEventListener('click', () => {
-        // Toggle 'clicked' class on click
-        item.classList.toggle('clicked');
-    });
-});
-</script>
-{%endif%}
 {% endblock %}
-

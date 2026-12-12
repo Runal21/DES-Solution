@@ -1,0 +1,337 @@
+{% extends "index.html" %}
+{% block title %}Live Compliance &amp; Telemetry Dashboard | DES Solution 2.0{% endblock %}
+
+{% block main_content %}
+<style>
+  .dash-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 26px;
+  }
+  .kpi-card { position: relative; overflow: hidden; }
+  .kpi-label { font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+  .kpi-val { font-size: 2rem; font-weight: 800; margin: 8px 0 0; color: var(--text-main); }
+
+  .stream-bars { display: grid; gap: 12px; margin-top: 14px; }
+  .bar-row { display: grid; grid-template-columns: 120px 1fr 82px; align-items: center; gap: 12px; font-size: 0.88rem; }
+  .bar-track { height: 12px; border-radius: 999px; background: rgba(148, 163, 184, 0.14); overflow: hidden; }
+  .bar-fill { height: 100%; width: 0%; border-radius: 999px; transition: width 1s var(--ease-spring); }
+
+  .ops-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 18px;
+    margin: 24px 0;
+  }
+  .status-pill {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .status-pill.alert { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+  .status-pill.ok { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+  .qr-modal {
+    display: none; position: fixed; inset: 0; z-index: 9999;
+    background: rgba(2, 8, 6, 0.84); backdrop-filter: blur(8px);
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .qr-modal.open { display: flex; }
+</style>
+
+<div class="dash-header reveal">
+  <div>
+    <span class="pill-badge"><span class="pulse-dot"></span> Role: {{ role }}</span>
+    <h1 class="gradient-text" style="margin:10px 0 4px;">India SWM 2026 Command Center</h1>
+    <p style="margin:0; color:var(--text-muted); font-size:0.94rem;">Real-time 4-stream ledger, BWG eligibility, QR manifests &amp; PostGIS/Celery bin telemetry.</p>
+  </div>
+  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <a href="{% url 'api-analytics-export-csv' %}" class="btn-primary">Export CPCB/SPCB CSV</a>
+    <a href="{% url 'chatbot' %}" class="btn-secondary">Ask DES Agent</a>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="glass-card interactive kpi-card reveal" style="--delay:30ms;">
+    <div class="kpi-label">Registered BWGs / Total</div>
+    <div class="kpi-val"><span data-countup="{{ summary.bwg_count }}">{{ summary.bwg_count }}</span> / {{ summary.total_entities }}</div>
+  </div>
+  <div class="glass-card interactive kpi-card reveal" style="--delay:90ms;">
+    <div class="kpi-label">Total Waste Logged</div>
+    <div class="kpi-val"><span data-countup="{{ summary.total_waste_kg }}" data-decimals="1" data-suffix=" kg">{{ summary.total_waste_kg }} kg</span></div>
+  </div>
+  <div class="glass-card interactive kpi-card reveal" style="--delay:150ms;">
+    <div class="kpi-label">4-Stream Purity Rate</div>
+    <div class="kpi-val" style="color:var(--emerald-bright);"><span data-countup="{{ summary.segregation_purity_pct }}" data-decimals="1" data-suffix="%">{{ summary.segregation_purity_pct }}%</span></div>
+  </div>
+  <div class="glass-card interactive kpi-card reveal" style="--delay:210ms;">
+    <div class="kpi-label">Verified QR Manifests</div>
+    <div class="kpi-val">{{ summary.manifests_verified }} / {{ summary.manifests_total }}</div>
+  </div>
+  <div class="glass-card interactive kpi-card reveal" style="--delay:270ms;">
+    <div class="kpi-label">EBWGR Audit-Ready</div>
+    <div class="kpi-val" style="color:var(--cyan);"><span data-countup="{{ summary.ebwgr_audit_ready_logs }}">{{ summary.ebwgr_audit_ready_logs }}</span></div>
+  </div>
+</div>
+
+<div class="glass-card reveal">
+  <h3 style="margin:0;">4-Stream Inflow Distribution (kg)</h3>
+  <div class="stream-bars" id="stream-bars">
+    {% with total=summary.total_waste_kg|default:1 %}
+    <div class="bar-row">
+      <span style="color:var(--wet); font-weight:700;">Wet</span>
+      <div class="bar-track"><div class="bar-fill" style="background:var(--wet);" data-bar-width="{% widthratio summary.streams_kg.wet total 100 %}"></div></div>
+      <span style="text-align:right;">{{ summary.streams_kg.wet }} kg</span>
+    </div>
+    <div class="bar-row">
+      <span style="color:var(--dry); font-weight:700;">Dry</span>
+      <div class="bar-track"><div class="bar-fill" style="background:var(--dry);" data-bar-width="{% widthratio summary.streams_kg.dry total 100 %}"></div></div>
+      <span style="text-align:right;">{{ summary.streams_kg.dry }} kg</span>
+    </div>
+    <div class="bar-row">
+      <span style="color:var(--sanitary); font-weight:700;">Sanitary</span>
+      <div class="bar-track"><div class="bar-fill" style="background:var(--sanitary);" data-bar-width="{% widthratio summary.streams_kg.sanitary total 100 %}"></div></div>
+      <span style="text-align:right;">{{ summary.streams_kg.sanitary }} kg</span>
+    </div>
+    <div class="bar-row">
+      <span style="color:var(--special); font-weight:700;">Special Care</span>
+      <div class="bar-track"><div class="bar-fill" style="background:var(--special);" data-bar-width="{% widthratio summary.streams_kg.special_care total 100 %}"></div></div>
+      <span style="text-align:right;">{{ summary.streams_kg.special_care }} kg</span>
+    </div>
+    <div class="bar-row">
+      <span style="color:var(--text-muted); font-weight:700;">Unsegregated</span>
+      <div class="bar-track"><div class="bar-fill" style="background:#64748b;" data-bar-width="{% widthratio summary.streams_kg.unsegregated total 100 %}"></div></div>
+      <span style="text-align:right;">{{ summary.streams_kg.unsegregated }} kg</span>
+    </div>
+    {% endwith %}
+  </div>
+</div>
+
+<div class="ops-grid">
+  <div class="glass-card reveal">
+    <h3 style="margin:0 0 8px;">FR-01 BWG Eligibility Engine</h3>
+    <p style="margin:0 0 14px; color:var(--text-muted); font-size:0.86rem;">Test SWM Rules 2026 thresholds live via <code>POST /api/v1/bwg/eligibility-check/</code></p>
+    <form id="bwg-check-form">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Built-up Area (sqm)</label>
+        <input class="des-input" type="number" name="built_up_area_sqm" value="22000">
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label class="form-label">Water (L/day)</label>
+          <input class="des-input" type="number" name="daily_water_liters" value="42000">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Waste (kg/day)</label>
+          <input class="des-input" type="number" name="estimated_daily_waste_kg" value="110">
+        </div>
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%;">Evaluate BWG Status</button>
+    </form>
+    <div id="bwg-check-result" style="margin-top:12px; font-size:0.9rem;"></div>
+  </div>
+
+  <div class="glass-card reveal" style="--delay:90ms;">
+    <h3 style="margin:0 0 8px;">FR-05 / FR-06 Smart Bin Telemetry Simulator</h3>
+    <p style="margin:0 0 14px; color:var(--text-muted); font-size:0.86rem;">Send live sensor ping to <code>POST /api/v1/telemetry/bin/</code> (alerts trigger at &ge;85%)</p>
+    <form id="telemetry-sim-form">
+      {% csrf_token %}
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label class="form-label">Bin Code</label>
+          <input class="des-input" type="text" name="bin_code" value="BIN-W12-001">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ward Code</label>
+          <input class="des-input" type="text" name="ward_code" value="WARD-12">
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label class="form-label">Fill Level (%)</label>
+          <input class="des-input" type="number" step="0.1" name="fill_level_pct" value="91.0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Stream</label>
+          <select class="des-select" name="stream_type">
+            <option value="WET">WET</option>
+            <option value="DRY">DRY</option>
+            <option value="SANITARY">SANITARY</option>
+            <option value="SPECIAL_CARE">SPECIAL_CARE</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn-secondary" style="width:100%;">Dispatch Telemetry Ping</button>
+    </form>
+    <div id="telemetry-sim-result" style="margin-top:12px; font-size:0.9rem;"></div>
+  </div>
+</div>
+
+<div class="glass-card reveal" style="margin-bottom:20px;">
+  <h3 style="margin:0 0 12px;">Active Celery + Redis Alerts (&ge;85% Bin Fill / Route Deviation)</h3>
+  <div class="des-table-wrap">
+    <table class="des-table">
+      <thead><tr><th>Severity</th><th>Type</th><th>Ward</th><th>Message</th><th>Recorded</th></tr></thead>
+      <tbody>
+        {% for alert in active_alerts %}
+          <tr>
+            <td><span class="status-pill alert">{{ alert.severity }}</span></td>
+            <td>{{ alert.alert_type }}</td>
+            <td>{{ alert.ward_code }}</td>
+            <td>{{ alert.message }}</td>
+            <td>{{ alert.created_at|date:"d M Y H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" style="color:var(--text-muted);">No unresolved alerts right now.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="glass-card reveal" style="margin-bottom:20px;">
+  <h3 style="margin:0 0 12px;">Digital Pickup Manifests (QR Traceability)</h3>
+  <div class="des-table-wrap">
+    <table class="des-table">
+      <thead><tr><th>Entity</th><th>Stream</th><th>Declared kg</th><th>Status</th><th>QR Code</th></tr></thead>
+      <tbody>
+        {% for m in recent_manifests %}
+          <tr>
+            <td>{{ m.entity.name }}</td>
+            <td>{{ m.stream }}</td>
+            <td>{{ m.declared_weight_kg }} kg</td>
+            <td><span class="status-pill ok">{{ m.status }}</span></td>
+            <td><button type="button" class="btn-secondary" style="padding:5px 12px;font-size:0.8rem;" onclick="openQR('{% url 'api-manifest-qr' manifest_code=m.manifest_code %}', '{{ m.manifest_code }}')">View QR</button></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" style="color:var(--text-muted);">No manifests created yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="ops-grid">
+  <div class="glass-card reveal">
+    <h3 style="margin:0 0 12px;">Waste Generator Entities</h3>
+    <div class="des-table-wrap">
+      <table class="des-table">
+        <thead><tr><th>Name</th><th>Ward</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for ent in entities %}
+            <tr>
+              <td>{{ ent.name }}</td>
+              <td>{{ ent.ward_code }}</td>
+              <td>{% if ent.is_bwg %}<span class="status-pill alert">BWG</span>{% else %}<span class="status-pill ok">Non-BWG</span>{% endif %}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3" style="color:var(--text-muted);">No entities registered.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="glass-card reveal" style="--delay:80ms;">
+    <h3 style="margin:0 0 12px;">Smart Bins Telemetry</h3>
+    <div class="des-table-wrap">
+      <table class="des-table">
+        <thead><tr><th>Bin Code</th><th>Ward</th><th>Fill %</th></tr></thead>
+        <tbody>
+          {% for b in smart_bins %}
+            <tr>
+              <td>{{ b.bin_code }}</td>
+              <td>{{ b.ward_code }}</td>
+              <td><strong>{{ b.current_fill_pct }}%</strong></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3" style="color:var(--text-muted);">No smart-bin pings yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="qr-modal" class="qr-modal" onclick="if(event.target===this) this.classList.remove('open');">
+  <div class="glass-card" style="max-width:340px; text-align:center;">
+    <h3 style="margin:0 0 8px;">Pickup Manifest QR</h3>
+    <p id="qr-code-label" style="font-size:0.75rem; color:var(--text-muted); word-break:break-all;"></p>
+    <img id="qr-img" src="" alt="Manifest QR" style="width:220px; height:220px; border-radius:12px; background:#fff; padding:8px;">
+    <div style="margin-top:14px;">
+      <button type="button" class="btn-secondary" onclick="document.getElementById('qr-modal').classList.remove('open')">Close</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function getCsrfToken() {
+    const el = document.querySelector('[name=csrfmiddlewaretoken]');
+    return el ? el.value : '';
+  }
+
+  function openQR(url, code) {
+    document.getElementById('qr-img').src = url;
+    document.getElementById('qr-code-label').textContent = code;
+    document.getElementById('qr-modal').classList.add('open');
+  }
+
+  document.getElementById('bwg-check-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const resp = await fetch('/api/v1/bwg/eligibility-check/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
+      body: JSON.stringify({
+        built_up_area_sqm: parseFloat(fd.get('built_up_area_sqm') || 0),
+        daily_water_liters: parseFloat(fd.get('daily_water_liters') || 0),
+        estimated_daily_waste_kg: parseFloat(fd.get('estimated_daily_waste_kg') || 0),
+      }),
+    });
+    const data = await resp.json();
+    const box = document.getElementById('bwg-check-result');
+    box.innerHTML = '';
+    const pill = document.createElement('span');
+    pill.className = `status-pill ${data.is_bwg ? 'alert' : 'ok'}`;
+    pill.textContent = data.is_bwg ? `BWG Required: ${data.reason}` : `Exempt: ${data.reason}`;
+    box.appendChild(pill);
+  });
+
+  document.getElementById('telemetry-sim-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const resp = await fetch('/api/v1/telemetry/bin/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
+      body: JSON.stringify({
+        event_type: 'SMART_BIN',
+        bin_code: fd.get('bin_code'),
+        ward_code: fd.get('ward_code'),
+        stream_type: fd.get('stream_type'),
+        fill_level_pct: parseFloat(fd.get('fill_level_pct') || 0),
+        latitude: 19.0760,
+        longitude: 72.8777,
+      }),
+    });
+    const data = await resp.json();
+    const box = document.getElementById('telemetry-sim-result');
+    box.textContent = resp.ok
+      ? `Event #${data.event_id} recorded for ${data.bin_code}. Reloading dashboard...`
+      : `Error: ${JSON.stringify(data)}`;
+    if (resp.ok) setTimeout(() => window.location.reload(), 900);
+  });
+</script>
+{% endblock %}

@@ -1,104 +1,60 @@
-{% comment %} {% extends "index.html"%}
-{%block main_content%} {% endcomment %}
-{%load static%}
-<style>
-body{
-    background-image: url('https://wallpapercave.com/wp/wp8401150.jpg');
-    background-repeat: no-repeat;
-    opacity: 0.9;
-    background-size: cover;
-    width:100%;
-    height:10%;
-}
-.register-form {
-    max-width: 400px;
-    margin: 0 auto;
-    padding: 20px;
-    margin-top: 1rem;
-    align-items:center;
-    background-color: #f9f9f9;
-    border-radius: 10px;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
-    text-align: center;
-}
+{% extends "index.html" %}
+{% block title %}Register | DES Solution 2.0{% endblock %}
 
-.register-form h3 {
-    font-size: 24px;
-    margin-bottom: 20px;
-    color: #333;
-}
+{% block main_content %}
+<div style="max-width:480px; margin: 24px auto;" class="glass-card reveal">
+  <span class="pill-badge" style="margin-bottom:12px;">RBAC Onboarding</span>
+  <h2 style="margin:0 0 6px;">Create Your Account</h2>
+  <p style="margin:0 0 20px; color:var(--text-muted); font-size:0.92rem;">Choose your operational role under India SWM Rules 2026.</p>
 
-.register-form label {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: bold;
-    color: #555;
-}
+  <form action="{% url 'register' %}" method="post">
+    {% csrf_token %}
+    <div class="form-group">
+      <label class="form-label" for="username">Username</label>
+      <input class="des-input" type="text" name="username" id="username" placeholder="e.g. green_palms_admin" required>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+      <div class="form-group">
+        <label class="form-label" for="firstname">First Name</label>
+        <input class="des-input" type="text" name="first_name" id="firstname" placeholder="First name">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="lastname">Last Name</label>
+        <input class="des-input" type="text" name="last_name" id="lastname" placeholder="Last name">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="email">Email</label>
+      <input class="des-input" type="email" name="email" id="email" placeholder="you@example.com" required>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+      <div class="form-group">
+        <label class="form-label" for="location">City / Area</label>
+        <input class="des-input" type="text" name="location" id="location" placeholder="e.g. Mumbai">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="ward_code">Ward Code</label>
+        <input class="des-input" type="text" name="ward_code" id="ward_code" placeholder="e.g. WARD-12">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="role">Role</label>
+      <select class="des-select" name="role" id="role">
+        <option value="CITIZEN">Citizen</option>
+        <option value="BWG_ADMIN">BWG Admin (Housing Society / Mall / Hotel)</option>
+        <option value="WARD_OFFICER">Municipal Ward Officer</option>
+        <option value="RECYCLER">Authorized Recycler / MRF</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="password">Password</label>
+      <input class="des-input" type="password" name="password" id="password" placeholder="Create password" required>
+    </div>
+    <button type="submit" class="btn-primary" style="width:100%;">Register</button>
+  </form>
 
-.register-form input[type="text"],
-.register-form input[type="password"],
-.register-form input[type="email"],
-.register-form input[type="location"]
- {
-    width: 100%;
-    padding: 10px;
-    margin-bottom: 20px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    box-sizing: border-box;
-}
-
-.register-form button[type="submit"] {
-    width: 100%;
-    padding: 10px;
-    background-color: #007bff;
-    color: #fff;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: background-color 0.3s;
-}
-
-.register-form button[type="submit"]:hover {
-    background-color: #0056b3;
-}
-
-.register-form a {
-    display: block;
-    margin-top: 20px;
-    color: #007bff;
-    text-decoration: none;
-}
-
-.register-form a:hover {
-    text-decoration: underline;
-}
-
-</style>
-
-    <form class="register-form" action="{% url 'register'%}" method="post">
-        {% csrf_token %} 
-        <h3>Register Here</h3>
-
-        <label for="username">Username</label>
-        <input type="text" placeholder="Username" name="username" id="username">
-        <br>
-        <label for="firstname">FirstName</label>
-        <input type="text" placeholder="firstname" name="first_name" id="firstname">
-        <br>
-        <label for="lastname">lastname</label>
-        <input type="text" placeholder="lastname" name="last_name" id="lastname">
-        <br>
-        <label for="email">Email</label>
-        <input type="email" placeholder="Email" name="email" id="email">
-        <br>
-        <label for="location">Location</label>
-        <input type="location" placeholder="location" name="location" id="location">
-        <label for="password">Password</label>
-        <input type="password" placeholder="Password" id="password" name="password">
-        <br>
-        <button type="submit">Register</button>
-        
-        <a href="{% url 'login' %}" >I have already account</a>
-    </form>
-{% comment %} {% endblock %} {% endcomment %}
+  <p style="margin:18px 0 0; text-align:center; color:var(--text-muted); font-size:0.9rem;">
+    Already registered? <a href="{% url 'login' %}" style="color:var(--emerald-bright); font-weight:600;">Log in</a>
+  </p>
+</div>
+{% endblock %}

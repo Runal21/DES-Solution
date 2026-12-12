@@ -1,89 +1,27 @@
-{% comment %} {% extends "index.html"%} {% endcomment %}
-{% comment %} {%block main_content%} {% endcomment %}
-{%load static%}
-<style>
-  .login-form {
-    max-width: 400px;
-    margin: 0 auto;
-    padding: 20px;
-    margin-top: 10rem;
-    align-items:center;
-    background-color: #f9f9f9;
-    border-radius: 10px;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
-    text-align: center;
-}
+{% extends "index.html" %}
+{% block title %}Login | DES Solution 2.0{% endblock %}
 
-.login-form h3 {
-    font-size: 24px;
-    margin-bottom: 20px;
-    color: #333;
-}
+{% block main_content %}
+<div style="max-width:440px; margin: 40px auto;" class="glass-card reveal">
+  <span class="pill-badge" style="margin-bottom:12px;">Access Portal</span>
+  <h2 style="margin:0 0 6px;">Welcome Back</h2>
+  <p style="margin:0 0 22px; color:var(--text-muted); font-size:0.92rem;">Sign in to manage 4-stream ledgers, QR manifests, and telemetry alerts.</p>
 
-.login-form label {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: bold;
-    color: #555;
-}
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-group">
+      <label class="form-label" for="username">Username</label>
+      <input class="des-input" type="text" id="username" name="username" placeholder="Enter username" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="password">Password</label>
+      <input class="des-input" type="password" id="password" name="password" placeholder="Enter password" required>
+    </div>
+    <button type="submit" class="btn-primary" style="width:100%;">Log In</button>
+  </form>
 
-.login-form input[type="text"],
-.login-form input[type="password"] {
-    width: 100%;
-    padding: 10px;
-    margin-bottom: 20px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    box-sizing: border-box;
-}
-
-.login-form button[type="submit"] {
-    width: 100%;
-    padding: 10px;
-    background-color: #007bff;
-    color: #fff;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: background-color 0.3s;
-}
-
-.login-form button[type="submit"]:hover {
-    background-color: #0056b3;
-}
-
-.login-form a {
-    display: block;
-    margin-top: 20px;
-    color: #007bff;
-    text-decoration: none;
-}
-
-.login-form a:hover {
-    text-decoration: underline;
-}
-body{
-    background-image: url('https://wallpapercave.com/wp/wp8401150.jpg');
-    opacity: 0.9;
-    background-repeat: no-repeat;
-    background-size: cover;
-    width:100%;
-    position:fixed;
-    height:100%;
-}
-</style>
-
-<form class="login-form" method="post">
-  <h3>Login Here</h3>
-  {% csrf_token %} 
-  <label for="username">Username</label>
-  <input type="text" placeholder="Enter Username" id="username" name="username">
-  <br>
-  <label for="password">Password</label>
-  <input type="password" placeholder="Password" id="password" name="password">
-  <br>
-  <button type="submit">Log In</button>
-  <a href="{% url 'register' %}" >Create a account</a>
-</form>
-
-{% comment %} {% endblock %} {% endcomment %}
+  <p style="margin:18px 0 0; text-align:center; color:var(--text-muted); font-size:0.9rem;">
+    New to DES Solution 2.0? <a href="{% url 'register' %}" style="color:var(--emerald-bright); font-weight:600;">Create an account</a>
+  </p>
+</div>
+{% endblock %}

@@ -1,98 +1,48 @@
-{% extends "index.html"%}
-{%block main_content%}
-{%load static%}
-<style>
-  /* General Styles */
-.fp-detail-container {
-    background-color: #ffffff;
-    border: 1px solid #e0e0e0;
-    border-radius: 10px;
-    margin: 20px auto;
-    max-width: 600px;
-}
+{% extends "index.html" %}
+{% block title %}{{ post.fp_title }} — DES Solution 2.0{% endblock %}
 
-.fp-detail-title {
-    font-size: 24px;
-    font-weight: bold;
-    color: #333333;
-    margin: 20px;
-}
-
-.fp-detail-content {
-    font-size: 18px;
-    line-height: 1.6;
-    color: #555555;
-    margin: 0 20px 20px;
-}
-
-.fp-detail-author,
-.fp-detail-dated {
-    font-size: 16px;
-    color: #777777;
-    margin: 0 20px 10px;
-}
-
-.fp-detail-comment-section {
-    margin-top: 20px;
-    padding: 20px;
-    border-top: 1px solid #e0e0e0;
-}
-
-.fp-detail-comment-section h2 {
-    font-size: 20px;
-    color: #333333;
-    margin-bottom: 10px;
-}
-
-.fp-detail-comment-section ul {
-    list-style: none;
-    padding: 0;
-}
-
-.fp-detail-comment-section li {
-    border-bottom: 1px solid #e0e0e0;
-    padding: 10px 0;
-}
-
-.fp-detail-comment-section li:last-child {
-    border-bottom: none;
-}
-
-.fp-detail-comment-section p {
-    margin: 0;
-}
-
-.fp-detail-comment-section a {
-    color: #007bff;
-    text-decoration: none;
-    font-weight: bold;
-}
-
-.fp-detail-comment-section a:hover {
-    text-decoration: underline;
-}
-
-</style>
-<body>
-<div class= "fp-detail-container">
-  <h1 class="fp-detail-title">{{ post.fp_title }}</h1>
-  <p class="fp-detail-author">Author: {{ post.fp_author }}</p>
-  <p class="fp-detail-dated">Created at: {{ post.fp_created_at }}</p>
-  <p class="fp-detail-content">{{ post.fp_content }}</p>
-  <div class="fp-detail-comment-section">
-    <h2>Comments...</h2>
-    <ul>
-      {% for comment in post.comment_set.all %}
-        <li>
-          <p>By : {{ comment.cmfp_author.username }} - {{ comment.cmfp_content }}</p>
-          <p>Created at: {{ comment.cmfp_created_at }}</p>
-        </li>
-      {% empty %}
-        <p>No comments yet.</p>
-      {% endfor %}
-      <a href="{% url 'add_comment' pk=post.pk %}">Add Comment</a>
-    </ul>
+{% block main_content %}
+<div class="des-container" style="max-width:860px;">
+  <div style="margin-bottom:1.25rem;" class="reveal">
+    <a href="{% url 'forumpost' %}" class="btn btn-secondary" style="padding:.45rem .9rem; font-size:.85rem;">&larr; All Discussions</a>
   </div>
+
+  <article class="glass-card reveal" style="margin-bottom:1.75rem;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem; margin-bottom:.85rem;">
+      <span class="badge-pill badge-dry">@{{ post.fp_author.username }}</span>
+      <span style="font-size:.84rem; color:var(--text-muted);">{{ post.fp_created_at|date:"d M Y, H:i" }}</span>
+    </div>
+    <h1 style="font-size:clamp(1.5rem,3vw,2.1rem); margin:0 0 1rem;">{{ post.fp_title }}</h1>
+    <div style="color:var(--text-secondary); line-height:1.75; white-space:pre-line;">{{ post.fp_content }}</div>
+  </article>
+
+  <section class="reveal">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.75rem; margin-bottom:1rem;">
+      <h2 style="margin:0; font-size:1.25rem;">Replies ({{ comments|length }})</h2>
+      {% if user.is_authenticated %}
+      <a href="{% url 'add_comment' pk=post.pk %}" class="btn btn-primary" style="padding:.5rem 1rem; font-size:.88rem;">+ Add Reply</a>
+      {% else %}
+      <a href="{% url 'login' %}" class="btn btn-secondary" style="padding:.5rem 1rem; font-size:.88rem;">Sign in to Reply</a>
+      {% endif %}
+    </div>
+
+    {% if comments %}
+    <div style="display:flex; flex-direction:column; gap:.9rem;">
+      {% for comment in comments %}
+      <div class="glass-card" style="padding:1.1rem 1.25rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:.82rem; color:var(--text-muted); margin-bottom:.45rem;">
+          <strong style="color:var(--emerald-bright);">@{{ comment.cmfp_author.username }}</strong>
+          <span>{{ comment.cmfp_created_at|date:"d M Y, H:i" }}</span>
+        </div>
+        <p style="margin:0; color:var(--text-secondary); line-height:1.6; white-space:pre-line;">{{ comment.cmfp_content }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="glass-card" style="text-align:center; color:var(--text-muted); padding:1.75rem;">
+      No replies yet. Be the first to contribute to this thread.
+    </div>
+    {% endif %}
+  </section>
 </div>
-</body>
 {% endblock %}

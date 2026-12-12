@@ -1,89 +1,48 @@
-{% extends "index.html"%}
-{%block main_content%}
-{%load static%}
-<style>
-    /* Container styles */
-    .createart-container {
-        width: 46%;
-        margin: 0 auto;
-        padding: 20px;
-        background-color: #f9f9f9;
-        border-radius: 10px;
-        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
-    }
-    
-    /* Heading styles */
-    .createart-container h2 {
-        font-size: 24px;
-        margin: 0 0 20px;
-        color: #333;
-        text-align: center;
-    }
-    
-    /* Form styles */
-    .createart-container form {
-        text-align: left;
-    }
-    
-    /* Label styles */
-    .createart-container label {
-        display: block;
-        margin-bottom: 8px;
-        font-weight: bold;
-        color: #555;
-    }
-    
-    /* Input styles */
-    .createart-container input[type="text"],
-    .createart-container textarea {
-        padding: 10px;
-        margin-bottom: 20px;
-        border: 1px solid #ccc;
-        border-radius: 5px;
-        box-sizing: border-box;
-        resize: vertical; /* Allow vertical resizing */
-        white-space: pre-wrap; /* Preserve spaces and line breaks */
-        width: calc(100% - 22px); /* Adjust for border width */
-    }
+{% extends "index.html" %}
+{% block title %}Publish Article — DES Solution 2.0{% endblock %}
 
-    /* File input styles */
-    .createart-container input[type="file"] {
-        margin-bottom: 20px;
-    }
-    
-    /* Submit button styles */
-    .createart-container button[type="submit"] {
-        width: calc(100% - 22px); /* Adjust for border width */
-        padding: 10px;
-        background-color: #007bff;
-        color: #fff;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-        transition: background-color 0.3s;
-    }
-    
-    /* Hover effect for submit button */
-    .createart-container button[type="submit"]:hover {
-        background-color: #0056b3;
-    }
-</style>
-  
-{%if user.is_staff%}
-<div class= "createart-container">
-<h2>Articles</h2>
-<form method="post" action="{%url 'addarticlepage'%}" enctype="multipart/form-data">
+{% block main_content %}
+<div class="des-container" style="max-width:760px;">
+  <section class="page-head reveal">
+    <span class="eyebrow">Staff Editorial Console</span>
+    <h1 style="margin-top:.55rem;">Publish SWM Briefing</h1>
+    <p class="subtitle">Share verified guidance on waste segregation, BWG audits, or circular economy case studies.</p>
+  </section>
+
+  {% if user.is_staff %}
+  <form method="post" action="{% url 'addarticlepage' %}" enctype="multipart/form-data" class="glass-card reveal" style="display:flex; flex-direction:column; gap:1.1rem;">
     {% csrf_token %}
-    <label >Title:</label><br>
-    <input type="text" id="art_title" name="art_title" required><br>
-    <label >Author:</label><br>
-    <input type="text" id="art_author" name="art_author" required><br>
-    <label>Content:</label><br>
-    <textarea id="art_content" name="art_content" wrap="hard" rows="10" cols="50" required></textarea><br>
-    <label>Image:</label><br>
-    <input type="file" id="art_image" name="art_image"><br>
-    <button type="submit">Create Article</button>
-</form>
-{% endif %}
+    <div>
+      <label for="art_title" class="des-label">Article Title</label>
+      <input type="text" id="art_title" name="art_title" class="des-input" placeholder="e.g., Ward-Level 4-Stream Segregation Rollout" required>
+    </div>
+
+    <div>
+      <label for="art_author" class="des-label">Author / Department</label>
+      <input type="text" id="art_author" name="art_author" class="des-input" value="{{ user.get_full_name|default:user.username }}" required>
+    </div>
+
+    <div>
+      <label for="art_content" class="des-label">Content</label>
+      <textarea id="art_content" name="art_content" rows="7" class="des-input" placeholder="Write clear, actionable waste management guidance..." required></textarea>
+    </div>
+
+    <div>
+      <label for="art_image" class="des-label">Cover Image (optional)</label>
+      <input type="file" id="art_image" name="art_image" accept="image/*" class="des-input">
+    </div>
+
+    <div style="display:flex; gap:.8rem; flex-wrap:wrap; margin-top:.35rem;">
+      <button type="submit" class="btn btn-primary">Publish Article</button>
+      <a href="{% url 'articlepage' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+  {% else %}
+  <div class="glass-card reveal" style="text-align:center; padding:2.5rem;">
+    <h3>Staff Access Required</h3>
+    <p style="color:var(--text-muted); margin:.5rem 0 1.25rem;">Only authorized staff or ward officers can publish articles.</p>
+    <a href="{% url 'articlepage' %}" class="btn btn-secondary">Back to Knowledge Hub</a>
+  </div>
+  {% endif %}
 </div>
 {% endblock %}

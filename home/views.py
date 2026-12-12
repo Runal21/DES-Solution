@@ -3,6 +3,7 @@ from  .models import *
 from django.contrib.auth import authenticate, login,logout
 from django.contrib.auth.models import User
 from home.models import CustomUser
+from compliance.models import UserProfile
 from django.contrib import messages
 from django.shortcuts import render, redirect
 
@@ -23,18 +24,34 @@ def registerpage(request):
         first_name = request.POST.get('first_name')
         last_name= request.POST.get('last_name')
         email = request.POST.get('email')
-        location =request.POST.get("location")
+        location = request.POST.get("location") or ''
+        role = request.POST.get('role') or UserProfile.ROLE_CITIZEN
+        ward_code = request.POST.get('ward_code') or ''
         password = request.POST.get('password')
         
+        if not username or not password:
+            messages.error(request, 'Username and password are required.')
+            return redirect('register')
+
         # Check if username is already taken
         if User.objects.filter(username=username).exists():
             messages.error(request, 'Username is already taken.')
             return redirect('register')
         
-        # Create the user
-        # user = User.objects.create_user(username=username,first_name=first_name,last_name=last_name, email=email,password=password)
-        user = CustomUser.objects.create_user(username=username,first_name=first_name,last_name=last_name, email=email,location=location,password=password)
+        user = CustomUser.objects.create_user(
+            username=username,
+            first_name=first_name,
+            last_name=last_name,
+            email=email,
+            location=location,
+            password=password,
+        )
         user.save()
+        valid_roles = {c[0] for c in UserProfile.ROLE_CHOICES}
+        profile, _ = UserProfile.objects.get_or_create(user=user)
+        profile.role = role if role in valid_roles else UserProfile.ROLE_CITIZEN
+        profile.ward_code = ward_code
+        profile.save()
         
         messages.success(request, 'Registration successful. You can now login.')
         return redirect('login')
@@ -57,7 +74,8 @@ def loginpage(request):
 
 def logoutpage(request):
     logout(request)
-    return render(request,'home/home.html')
+    messages.info(request, 'You have been logged out.')
+    return redirect('home')
 
 def open_powerbi(request):
     return render(request,"home/powerbi.html")

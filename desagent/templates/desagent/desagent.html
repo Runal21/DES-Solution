@@ -1,220 +1,129 @@
-{% extends 'index.html' %}
+{% extends "index.html" %}
+{% block title %}DES Agent AI | DES Solution 2.0{% endblock %}
+
 {% block main_content %}
 <style>
-  /* Chat Container */
-.chat-container {
-  font-family: Arial, sans-serif;
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 20px;
-  background-color: #f8f9fa; /* Light gray background */
-  border-radius: 10px;
-}
-
-/* Chat Header */
-.chat-container > div > div:first-child {
-  font-size: 24px;
-  margin-bottom: 20px;
-}
-
-/* User Authentication Section */
-.chat-container > div > div:nth-child(2) {
-  margin-bottom: 20px;
-}
-
-.chat-container > div > div:nth-child(2) > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.chat-container > div > div:nth-child(2) a {
-  color: red;
-  text-decoration: none;
-}
-
-/* Messages List */
-.messages-list {
-  list-style: none;
-  padding: 0;
-  margin-bottom: 20px;
-}
-
-.message {
-  margin-bottom: 10px;
-}
-
-/* Message Content */
-.message-text {
-  padding: 10px;
-  border-radius: 10px;
-}
-
-/* Chatbot Message */
-.message.received .message-text {
-  background-color: lightblue; /* Light blue background for chatbot messages */
-}
-
-/* User Message */
-.message.sent .message-text .user-message-content{
-  background-color: lightgreen; /* Light green background for user messages */
-  color: #ffffff; /* White text color for user messages */
-}
-
-/* Message Sender */
-.message-sender {
-  font-weight: bold;
-  margin-bottom: 5px;
-}
-
-/* Message Input */
-.input-group {
-  margin-bottom: 20px;
-}
-
-.message-input {
-  width: calc(100% - 70px); /* Adjust width based on button width */
-  border-radius: 20px;
-  padding: 10px;
-  border: 1px solid #ced4da; /* Gray border */
-}
-
-.btn-send {
-  width: 60px;
-  height: 40px;
-  border-radius: 20px;
-  background-color: #007bff; /* Blue background color for button */
-  color: #ffffff; /* White text color for button */
-  border: none;
-  cursor: pointer;
-}
-
-.btn-send:hover {
-  background-color: #0056b3; /* Darker blue hover color */
-}
-
+  .agent-shell { max-width: 880px; margin: 12px auto; }
+  .messages-list {
+    list-style: none; padding: 0; margin: 0 0 18px;
+    max-height: 440px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+  }
+  .msg-bubble {
+    max-width: 84%; padding: 14px 16px; border-radius: 16px; line-height: 1.5;
+    animation: slideDownFade 0.3s var(--ease-spring);
+  }
+  .msg-bubble.bot { align-self: flex-start; background: rgba(16, 185, 129, 0.12); border: 1px solid var(--border); }
+  .msg-bubble.user { align-self: flex-end; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); }
+  .msg-meta { font-size: 0.74rem; font-weight: 700; color: var(--emerald-bright); margin-bottom: 4px; text-transform: uppercase; }
+  .msg-bubble.user .msg-meta { color: var(--cyan); }
+  .quick-prompts { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .chip-btn {
+    background: rgba(148, 163, 184, 0.12); color: var(--text-main);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 6px 12px; font-size: 0.8rem; cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .chip-btn:hover { border-color: var(--emerald-bright); transform: translateY(-1px); }
 </style>
-<div class="chat-container">
+
+<div class="glass-card agent-shell reveal">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
     <div>
-      <div>Chat</div>
-      {% if user.is_authenticated %}
-      <div ><b>Welcome, {{user.username}}</b>   <a style="color: red;" href="logout">Logout</a></div>
-      {% else %}
-      <div<a style="color: red" href="login">Login</a>   <a style="color: red;" href="register">Register</a></div>
-      {% endif %}
-      <div>
-        
-        <ul class="list-unstyled messages-list">
-          <li class="message received">
-            <div class="message-text">
-              <div class="message-sender">
-                <b>DES Chatbot</b>
-              </div>
-              <div class="message-content">
-                Hi {{user.username}}, I am DES Chatbot, you can ask me anything.
-              </div>
-            </div>
-          </li>
-  
-          {% for chat in chats %}
-            {% if chat.cm_user == request.user %}
-  
-          <li class="message sent">
-            <div class="message-text">
-              <div class="user-message-sender">
-                <b>You {{user.username}}</b>
-              </div>
-              <div class="user-message-content">
-                {{chat.cm_message}}
-              </div>
-            </div>
-          </li>
-  
-          <li class="message received">
-            <div class="message-text">
-              <div class="chatbot-message-sender">
-                <b>DES Chatbot</b>
-              </div>
-              <div class="chatbot-message-content">
-                {{chat.cm_response}}
-              </div>
-            </div>
-          </li>
-  
-            {% endif %}
-          {% endfor %}
-          
-        </ul>
-        
-      </div>
-      <br><br>
-      <br><br>
-      <br><br>
+      <span class="pill-badge"><span class="pulse-dot"></span> Multimodal + Multilingual RAG</span>
+      <h2 style="margin:8px 0 0;">DES Agent 2.0</h2>
     </div>
-    <form class="message-form">
-      {%csrf_token%}
-      <div class="input-group">
-        <input type="text" name="cm_message" class="form-control message-input" placeholder="Type your message...">
-        <div class="input-group-append">
-          <button type="submit" class="btn btn-primary btn-send">Send</button>
-        </div>
-      </div>
-    </form>
+    <span style="color:var(--text-muted); font-size:0.86rem;">SWM Rules 2026 &bull; Plastic EPR &bull; E-Waste (EN / HI / MR)</span>
+  </div>
+
+  <div class="quick-prompts">
+    <button type="button" class="chip-btn" onclick="askSample('What are the 4 waste streams under SWM Rules 2026?')">4 Streams (EN)</button>
+    <button type="button" class="chip-btn" onclick="askSample('गीला और सूखा कचरा कैसे अलग करें?')">गीला/सूखा नियम (HI)</button>
+    <button type="button" class="chip-btn" onclick="askSample('ओला आणि सुका कचरा वेगळा कसा करावा?')">कचरा वर्गीकरण (MR)</button>
+    <button type="button" class="chip-btn" onclick="askSample('What are BWG thresholds and EBWGR rules?')">BWG &amp; EBWGR</button>
+  </div>
+
+  <ul class="messages-list" id="messages-list">
+    <li class="msg-bubble bot">
+      <div class="msg-meta">DES Agent</div>
+      <div>Ask in English, हिन्दी, or मराठी — or upload a photo of any waste item to classify it into Wet, Dry, Sanitary, or Special Care.</div>
+    </li>
+    {% for chat in chats %}
+      <li class="msg-bubble user">
+        <div class="msg-meta">You ({{ chat.language|upper }})</div>
+        <div>{{ chat.cm_message }}</div>
+      </li>
+      <li class="msg-bubble bot">
+        <div class="msg-meta">DES Agent</div>
+        <div>{{ chat.cm_response }}</div>
+      </li>
+    {% endfor %}
+  </ul>
+
+  <form id="desagent-form" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px; align-items:center;">
+      <select id="lang-select" name="language" class="des-select" style="width:auto; min-width:160px;">
+        <option value="">Auto-detect Language</option>
+        <option value="en">English</option>
+        <option value="hi">हिन्दी (Hindi)</option>
+        <option value="mr">मराठी (Marathi)</option>
+      </select>
+      <input type="file" id="image-input" name="image" accept="image/*" class="des-input" style="flex:1; min-width:220px;">
+    </div>
+    <div style="display:flex; gap:10px;">
+      <input type="text" id="message-input" name="cm_message" class="des-input" placeholder="Ask about SWM Rules 2026 or add item hint (e.g. battery, banana peel)...">
+      <button type="submit" class="btn-primary">Send</button>
+    </div>
+  </form>
 </div>
+{% endblock %}
+
+{% block extra_js %}
 <script>
-    const messagesList = document.querySelector('.messages-list');
-    const messageForm = document.querySelector('.message-form');
-    const messageInput = document.querySelector('.message-input');
-  
-    messageForm.addEventListener('submit', (event) => {
-      event.preventDefault();
-  
-      const cm_message = messageInput.value.trim();
-      if (cm_message.length === 0) {
-        return;
-      }
-  
-      const messageItem = document.createElement('li');
-      messageItem.classList.add('cm_message', 'sent');
-      messageItem.innerHTML = `
-          <div class="message-text">
-              <div class="message-sender">
-                  <b>You</b>
-              </div>
-              <div class="message-content">
-                  ${cm_message}
-              </div>
-          </div>`;
-      messagesList.appendChild(messageItem);
-  
-      messageInput.value = '';
-  
-      fetch('', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({
-          'csrfmiddlewaretoken': document.querySelector('[name=csrfmiddlewaretoken]').value,
-          'cm_message': cm_message
-        })
-      })
-       .then(cm_response => cm_response.json())
-       .then(data => {
-          const cm_response = data.cm_response;
-          const messageItem = document.createElement('li');
-          messageItem.classList.add('cm_message', 'received');
-          messageItem.innerHTML = `
-          <div class="message-text">
-              <div class="message-sender">
-                <b>DES Chatbot</b>
-              </div>
-              <div class="message-content">
-                  ${cm_response}
-              </div>
-          </div>
-            `;
-          messagesList.appendChild(messageItem);
-        });
-    });
-  
-</script> 
+  const messagesList = document.getElementById('messages-list');
+  const messageForm = document.getElementById('desagent-form');
+  const messageInput = document.getElementById('message-input');
+  const imageInput = document.getElementById('image-input');
+  const langSelect = document.getElementById('lang-select');
+
+  function appendMessage(senderLabel, text, typeClass) {
+    const li = document.createElement('li');
+    li.className = `msg-bubble ${typeClass}`;
+    const meta = document.createElement('div');
+    meta.className = 'msg-meta';
+    meta.textContent = senderLabel;
+    const body = document.createElement('div');
+    body.textContent = text;
+    li.appendChild(meta);
+    li.appendChild(body);
+    messagesList.appendChild(li);
+    messagesList.scrollTop = messagesList.scrollHeight;
+  }
+
+  function askSample(q) {
+    messageInput.value = q;
+    messageForm.dispatchEvent(new Event('submit'));
+  }
+
+  messageForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const text = messageInput.value.trim();
+    const file = imageInput.files[0];
+    if (!text && !file) return;
+
+    const formData = new FormData();
+    formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+    formData.append('cm_message', text);
+    if (langSelect.value) formData.append('language', langSelect.value);
+    if (file) formData.append('image', file);
+
+    appendMessage('You', text || `[Image] ${file.name}`, 'user');
+    messageInput.value = '';
+    imageInput.value = '';
+
+    const resp = await fetch('', { method: 'POST', body: formData });
+    const data = await resp.json();
+    appendMessage('DES Agent', data.cm_response || data.error || 'Error', 'bot');
+  });
+</script>
 {% endblock %}

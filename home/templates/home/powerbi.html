@@ -1,20 +1,18 @@
-{%extends 'index.html'%}
-{%block main_content%}
-<style>
-    .contact-us-for-powerbi{
-        font-weight: bold;
-        text-align:center;
-        color: white;
-        font-style: oblique;
-        font-family: "EB Garamond";
-    }      
-</style>
-<div class="inpdfformat">
-<h2>PowerBI Manunal in PDF format</h2>
+{% extends "index.html" %}
+{% load static %}
+{% block title %}Power BI Archive | DES Solution 2.0{% endblock %}
 
-<a href="{%url 'open_powerbi'%}">
-    <a href="static/home/DESSoln.pdf" type="application/pdf" width="100%" height="600px">CLick here</a>
-  </a>
-<p class="contact-us-for-powerbi">Want to know more <a href={%url 'contact'%}>Contact Us</a></p>
+{% block main_content %}
+<div class="glass-card reveal" style="max-width:720px; margin: 36px auto; text-align:center;">
+  <span class="pill-badge" style="margin-bottom:14px;">Legacy Archive</span>
+  <h2 style="margin:0 0 10px;">Power BI Historical Report (PDF)</h2>
+  <p style="color:var(--text-muted); margin:0 0 24px;">
+    Access the original India &amp; Singapore waste analysis report, or switch to the new live 4-stream dashboard.
+  </p>
+  <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+    <a href="{% static 'home/DESSoln.pdf' %}" target="_blank" class="btn-primary">Download / View PDF</a>
+    <a href="{% url 'dashboard' %}" class="btn-secondary">Open Live 2.0 Dashboard</a>
+    <a href="{% url 'contact' %}" class="btn-secondary">Contact Us</a>
+  </div>
 </div>
-{%endblock%}
+{% endblock %}
