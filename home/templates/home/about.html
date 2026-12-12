@@ -1,100 +1,29 @@
-{% extends "index.html"%}
-{%block main_content%}
-{%load static%}
-<style>
-    .aboutus-container {
-        background-size: cover;
-        background-position: center;
-        padding: 50px;
-        color: #fff;
-        animation: fadeIn 1s ease-in-out;
-      }
-      
-      @keyframes fadeIn {
-        from {
-          opacity: 0;
-          transform: translateY(-20px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-      
-      .aboutus-container h1 {
-        font-size: 36px;
-        text-align: center;
-        margin-bottom: 20px;
-      }
-      
-      .aboutus-container p {
-        font-size: 18px;
-        line-height: 1.6;
-        margin-bottom: 20px;
-      }
-      
-      .aboutus-container h3 {
-        font-size: 24px;
-        margin-bottom: 10px;
-      }
-      
-      .aboutus-container ul li {
-        font-size: 18px;
-        margin-bottom: 10px;
-        opacity: 0;
-      }
-      
-      .aboutus-container ul li:nth-child(1) {
-        animation: fadeIn 1s ease-in-out 0.5s forwards;
-      }
-      
-      .aboutus-container ul li:nth-child(2) {
-        animation: fadeIn 1s ease-in-out 1s forwards;
-      }
-      
-      .aboutus-container ul li:nth-child(3) {
-        animation: fadeIn 1s ease-in-out 1.5s forwards;
-      }
-      
-      .aboutus-container ul li:nth-child(4) {
-        animation: fadeIn 1s ease-in-out 2s forwards;
-      }
-      
-      .aboutus-container ul li:nth-child(5) {
-        animation: fadeIn 1s ease-in-out 2.5s forwards;
-      }
-      
-      @keyframes fadeIn {
-        from {
-          opacity: 0;
-          transform: translateY(-20px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-      
-      .aboutus-container p:last-child {
-        margin-bottom: 0;
-      }
-      
-</style>
-<div class="aboutus-container">
-    <h1>About DES Solution</h1>
-    <p>The DES (DevEnviroSmart) Solution is an innovative platform designed to address the challenges of waste management and environmental sustainability. Leveraging cutting-edge technology and data-driven insights, DES Solution offers a comprehensive suite of tools and services to optimize waste management processes and promote eco-friendly practices.</p>
-    <h3>Key Features:</h3>
-    <ul>
-        <li><b>Data Analytics:</b> DES Solution employs advanced data analytics techniques to analyze waste generation patterns, identify areas for improvement, and optimize resource allocation.</li>
-        <li><b>Community Engagement:</b> Through interactive forums and educational resources, DES Solution fosters community engagement and empowers individuals to make informed decisions about waste management and environmental conservation.</li>
-        <li><b>Intelligent Automation:</b> With automated processes and smart algorithms, DES Solution streamlines waste collection, sorting, and disposal, reducing operational costs and minimizing environmental impact.</li>
-        <li><b>Real-time Monitoring:</b> Utilizing AI to boost India's and Singapore's Historic Data, DES Solution provides real-time visibility into waste management operations, enabling proactive decision-making and timely intervention.</li>
-        <li><b>Customizable Solutions:</b> Whether for municipalities, businesses, or households, DES Solution offers customizable solutions tailored to meet the unique needs and challenges of each user segment.</li>
-    </ul>
+{% extends "index.html" %}
+{% block title %}About | DES Solution 2.0{% endblock %}
 
-    <h3>Our Mission:</h3>
-    <p>At DES Solution, our mission is to revolutionize waste management practices and create a sustainable future for generations to come. By harnessing the power of technology, innovation, and community collaboration, we strive to build a cleaner, greener world where waste is minimized, resources are maximized, and environmental stewardship is paramount.</p>
+{% block main_content %}
+<div class="glass-card reveal" style="max-width:920px; margin: 18px auto;">
+  <span class="pill-badge" style="margin-bottom:12px;">DevEnviroSmart (DES)</span>
+  <h1 class="gradient-text" style="margin:0 0 14px;">About <abbr title="DevEnviroSmart Solution 2.0" style="text-decoration:none; border-bottom:1px dotted var(--emerald-bright); cursor:help;">DES Solution 2.0</abbr></h1>
+  <p style="color:#cbd5e1;">
+    DES Solution started as a Django + PostgreSQL educational portal comparing historical waste data for India and Singapore.
+    Under India's <strong>Solid Waste Management (SWM) Rules, 2026</strong>, we revamped it into a live compliance,
+    geospatial telemetry, and multimodal AI platform.
+  </p>
+</div>
 
-    <p>Join us in our journey towards a more sustainable future with DES Solution!</p>
+<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px; max-width:920px; margin:20px auto;">
+  <div class="glass-card interactive reveal" style="--delay:40ms;">
+    <h3 style="margin:0 0 8px; color:var(--emerald-bright);">BWG &amp; 4-Stream Compliance</h3>
+    <p style="margin:0; color:var(--text-muted); font-size:0.92rem;">Automated Bulk Waste Generator eligibility, daily Wet/Dry/Sanitary/Special Care ledgers, QR handover manifests &amp; EBWGR audit logs.</p>
+  </div>
+  <div class="glass-card interactive reveal" style="--delay:110ms;">
+    <h3 style="margin:0 0 8px; color:var(--cyan);">PostGIS + Celery Telemetry</h3>
+    <p style="margin:0; color:var(--text-muted); font-size:0.92rem;">Real-time smart-bin fill &amp; GPS ingestion with spatial radius queries (&lt; 300ms) and async Celery + Redis overflow alerts.</p>
+  </div>
+  <div class="glass-card interactive reveal" style="--delay:180ms;">
+    <h3 style="margin:0 0 8px; color:#a7f3d0;">Multimodal DES Agent</h3>
+    <p style="margin:0; color:var(--text-muted); font-size:0.92rem;">Photo-to-4-stream waste classification plus multilingual RAG on Indian SWM Rules 2026, E-Waste, and Plastic EPR (EN / HI / MR).</p>
+  </div>
 </div>
 {% endblock %}

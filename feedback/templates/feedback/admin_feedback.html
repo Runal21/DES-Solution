@@ -1,13 +1,35 @@
-{% extends "index.html"%}
-{%block main_content%}
-{%load static%}
-<div class="fb_admin_reply">
-<h1>Admin Reply</h1>
-   <form method= "POST" action = "{% url 'submit_admin_reply'%}">
+{% extends "index.html" %}
+{% block title %}Officer Reply — DES Solution 2.0{% endblock %}
+
+{% block main_content %}
+<div class="des-container" style="max-width:740px;">
+  <section class="page-head reveal">
+    <span class="eyebrow">Ward Officer Console</span>
+    <h1 style="margin-top:.55rem;">Respond to Citizen Feedback</h1>
+    <p class="subtitle">Post an official resolution update visible on the public feedback board.</p>
+  </section>
+
+  {% if feedback %}
+  <div class="glass-card reveal" style="margin-bottom:1.25rem; border-color:rgba(16,185,129,0.28);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:.5rem;">
+      <span class="badge-pill badge-dry">@{{ feedback.fb_uname }}</span>
+      <span style="font-size:.82rem; color:var(--text-muted);">{{ feedback.fb_timestamp|date:"d M Y, H:i" }}</span>
+    </div>
+    <p style="margin:0; color:var(--text-primary); line-height:1.65;">{{ feedback.fb_content }}</p>
+  </div>
+  {% endif %}
+
+  <form method="post" action="{% if feedback %}{% url 'submit_admin_reply_id' feedback_id=feedback.id %}{% else %}{% url 'submit_admin_reply' %}{% endif %}" class="glass-card reveal" style="display:flex; flex-direction:column; gap:1.1rem;">
     {% csrf_token %}
-    <label for="fbr_reply_content">Reply Content:</label><br>
-    <textarea id="fbr_reply_content" name="fbr_reply_content" rows="4" cols="50"></textarea><br>
-    <input type="submit" value="Submit Reply">
-   </form>
+    <div>
+      <label for="fbr_reply_content" class="des-label">Official Officer Reply</label>
+      <textarea id="fbr_reply_content" name="fbr_reply_content" rows="5" class="des-input" placeholder="Describe corrective action taken, dispatch status, or schedule..." required></textarea>
+    </div>
+
+    <div style="display:flex; gap:.8rem; flex-wrap:wrap;">
+      <button type="submit" class="btn btn-primary">Submit Official Reply</button>
+      <a href="{% url 'feedbackview' %}" class="btn btn-secondary">Back to Board</a>
+    </div>
+  </form>
 </div>
-{%endblock main_content%}
+{% endblock %}

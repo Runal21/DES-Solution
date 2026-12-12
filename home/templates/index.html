@@ -1,193 +1,102 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
-{%load static%}
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DES Solutions</title>
-    <link rel="icon" href="/static/home/deslogo.png" type="image/icon type">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}DES Solution 2.0 | DevEnviroSmart India SWM 2026{% endblock %}</title>
+  <link rel="icon" href="{% static 'home/des2_logo.svg' %}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/des2026.css' %}">
 </head>
-<style>
-  /* General Styles */
-  .index-body {
-      font-family: 'Poppins', sans-serif;
-      background-image: url('https://wallpapercave.com/wp/wp8401150.jpg');
-      background-repeat: no-repeat;
-      background-size: cover;
-      background-attachment: fixed;
-  }
-  
-  /* Header Styles */
-  .header {
-      color: #8A3324;
-      background-color: #E3DAC9;
-      opacity: 1;
-      font-family: 'Roboto', sans-serif;
-      font-weight: 545;
-      display: flex;
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      width: 100%;
-      z-index: 100;
-  }
-  
-  /* Footer Styles */
-  .footer {
-      color: #8A3324;
-      background-color: #E3DAC9;
-      opacity: 1;
-      font-family: 'Roboto', sans-serif;
-      font-weight: 5;
-      display: flex;
-      padding: 10px;
-      justify-content: center;
-      align-items: center;
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      width: 100%;
-      z-index: 100;
-  }
-  
-  /* Nav Styles */
-  .nav {
-      color: #8A3324;
-      display: flex;
-      height: 100px;
-      justify-content: space-between;
-      align-items: center;
-      text-align: center;
-      width: 100%;
-      font-size: 18px;
-  }
-  
-  .logo {
-      width: 172px;
-      height: auto;
-      position: relative;
-      background-color: #E3DAC9;
-  }
-  
-  .logo img {
-      width: 100%;
-      position: relative;
-      margin-left: 5px;
-      background:#E3DAC9;
-      height: auto;
-  }
-  
-  .nav-links {
-      display: flex;
-      margin-left: 20px;
-  }
-  
-  .nav-links a {
-      color: #8A3324;
-      text-decoration: none;
-      margin-right: 15px;
-      font-family: 'Roboto', sans-serif;
-      font-weight: 789;
-      transition: color 0.3s ease;
-      position: relative;
-  }
-  
-  .nav-links a:hover {
-      color: #6F4E37;
-  }
-  
-  .nav-links a::before {
-      content: "";
-      position: absolute;
-      bottom: -2.5px;
-      left: 0;
-      width: 0%;
-      height: 2px;
-      background-color: #e67e22;
-      transition: width 0.3s ease;
-  }
-  
-  .nav-links a:hover::before {
-      width: 100%;
-  }
-  
-  /* Main Content Area */
-  .home_container {
-      width: 100%;
-      margin-top: 100px; /* Adjust this value to match the height of your header */
-      margin-bottom: 40px; /* Adjust this value to match the height of your footer */
-      padding: 20px;
-  }
-  
-  /* Chatbot Container */
-.desagent-homelink {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-  z-index: 1000;
-}
+<body class="des-body">
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-orb one"></div>
+    <div class="aurora-orb two"></div>
+    <div class="aurora-orb three"></div>
+  </div>
+  <div class="grid-overlay" aria-hidden="true"></div>
 
-/* Chatbot Icon */
-#chatbot-icon {
-  transition: transform 0.3s ease-in-out;
-  width: 100px;
-  height: auto;
-  background-color: #E3DAC9;
-  border-radius: 50%; /* Rounded border for the icon */
-  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1); /* Soft shadow */
-}
-
-#chatbot-icon:hover {
-  transform: scale(1.1);
-}
-
-</style>
-<body class="index-body">
-  <div class="home_container">
-    <header class="header">
-      <div class="nav">
-        <div class="logo">
-          <a href="#"><img src="/static/home/des_logo-removebg-preview.png" alt="Logo of India Waste Management"/></a>
-        </div>
-        <div class="nav-links">
-            <a href="{%url 'home'%}">Home</a>&nbsp;&nbsp;
-            <a href="{%url 'about'%}">About Us</a>&nbsp;&nbsp;
-            <a href="{%url 'contact'%}">Contact Us</a>&nbsp;&nbsp;
-            <a href="{%url 'articlepage'%}">Article</a>&nbsp;&nbsp;
-            <a href="{%url 'forumpost'%}">Forumpost</a>&nbsp;&nbsp;
-            {% if user.is_authenticated and not user.is_staff %}
-              <a href="{%url 'feedbackform'%}">Feedback</a>&nbsp;&nbsp;
-            {%endif%}
-            {% if user.is_authenticated and  user.is_staff %}
-            <a href="{%url 'feedbackview'%}"> Reply to Feedback</a>&nbsp;&nbsp;
-            {%endif%} 
-            {% if user.is_authenticated %}
-                Welcome Back, {{ user.username }}&nbsp;&nbsp;
-                <a href="{% url 'logout' %}">Log Out</a>&nbsp;&nbsp;
-            {% else %}
-                <a href="{% url 'login' %}">Login</a>&nbsp;&nbsp;
-                <a href="{% url 'register' %}">Register</a>&nbsp;&nbsp;
-            {% endif %}
+  <header class="des-header">
+    <nav class="des-nav">
+      <div class="brand-wrap">
+        <a href="{% url 'home' %}" class="brand-link" title="DevEnviroSmart Solution 2.0" aria-label="DES Solution 2.0 — DevEnviroSmart Solution 2.0">
+          <img src="{% static 'home/des2_logo.svg' %}" alt="DES Solution 2.0 Logo" class="brand-logo">
+          <span class="brand-title">
+            DES Solution 2.0
+            <span class="brand-sub">India SWM Rules 2026</span>
+          </span>
+        </a>
+        <div class="brand-fullform-card" role="tooltip">
+          <div class="brand-fullform-kicker">Full Form &bull; DES</div>
+          <div class="brand-fullform-title">DevEnviroSmart Solution 2.0</div>
+          <div class="brand-fullform-desc">Intelligent 4-Stream Waste Compliance, PostGIS Smart-Bin Telemetry &amp; AI Assistant.</div>
+          <div class="brand-stream-dots">
+            <span><i style="background:var(--wet);"></i>Wet</span>
+            <span><i style="background:var(--dry);"></i>Dry</span>
+            <span><i style="background:var(--sanitary);"></i>Sanitary</span>
+            <span><i style="background:var(--special);"></i>Special</span>
+          </div>
         </div>
       </div>
-    </header>
-    {% if user.is_authenticated %}
-    <div class="desagent-homelink" id="chatbot-container">
-      <a href="{% url 'chatbot' %}" id="chatbot-link">
-        <img src="https://img.freepik.com/free-vector/cute-robot-holding-clipboard-cartoon-vector-icon-illustration-science-technology-icon-isolated_138676-5184.jpg" alt="Chatbot" id="chatbot-icon" width="100" height="100">
-      </a>
-    </div>  
-    {%endif%}
-    {%block main_content%}
-  
-    {%endblock %}
-  <footer class="footer">
-    <p><B> &copy; DES Solutions Inc. &nbsp;&nbsp;|&nbsp;&nbsp; Contact Us at : +91 4237653699 &nbsp;&nbsp;|&nbsp;&nbsp; info@desservice.com&nbsp;&nbsp; |&nbsp;&nbsp; All Rights Reserved&nbsp;&nbsp;</B></p>
+
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Toggle Menu">&#9776;</button>
+
+      <div id="nav-links" class="nav-links">
+        <a href="{% url 'home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a>
+        <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Live Dashboard</a>
+        <a href="{% url 'chatbot' %}" class="nav-link {% if request.resolver_match.url_name == 'chatbot' %}active{% endif %}">DES Agent AI</a>
+        <a href="{% url 'articlepage' %}" class="nav-link {% if request.resolver_match.url_name == 'articlepage' %}active{% endif %}">Articles</a>
+        <a href="{% url 'forumpost' %}" class="nav-link {% if request.resolver_match.url_name == 'forumpost' %}active{% endif %}">Forum</a>
+        {% if user.is_authenticated and not user.is_staff %}
+          <a href="{% url 'feedbackform' %}" class="nav-link {% if request.resolver_match.url_name == 'feedbackform' %}active{% endif %}">Feedback</a>
+        {% endif %}
+        {% if user.is_authenticated and user.is_staff %}
+          <a href="{% url 'feedbackview' %}" class="nav-link {% if request.resolver_match.url_name == 'feedbackview' %}active{% endif %}">Feedback Inbox</a>
+        {% endif %}
+        <a href="{% url 'about' %}" class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}">About</a>
+        <a href="{% url 'contact' %}" class="nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}">Contact</a>
+
+        {% if user.is_authenticated %}
+          <span class="user-chip">{{ user.username }}</span>
+          <a href="{% url 'logout' %}" class="nav-link">Log Out</a>
+        {% else %}
+          <a href="{% url 'login' %}" class="nav-link">Login</a>
+          <a href="{% url 'register' %}" class="nav-link cta">Get Started</a>
+        {% endif %}
+      </div>
+    </nav>
+  </header>
+
+  <main class="des-main">
+    {% if messages %}
+      <div class="toast-stack">
+        {% for message in messages %}
+          <div class="toast-msg {% if 'error' in message.tags %}error{% endif %}">
+            <span>{{ message }}</span>
+            <button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;color:inherit;cursor:pointer;font-size:1.1rem;">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block main_content %}{% endblock %}
+  </main>
+
+  {% if request.resolver_match.url_name != 'chatbot' %}
+  <a href="{% url 'chatbot' %}" class="desagent-fab" title="Open DES Agent AI">
+    <span class="pulse-dot"></span>
+    <span>DES Agent AI</span>
+  </a>
+  {% endif %}
+
+  <footer class="des-footer">
+    &copy; DES Solution 2.0 (DevEnviroSmart Solution 2.0) &bull; India SWM Rules 2026 Compliance &amp; Telemetry &bull; info@desservice.com
   </footer>
-  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
-    <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
-    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
+
+  <script src="{% static 'js/des2026.js' %}"></script>
+  {% block extra_js %}{% endblock %}
 </body>
 </html>

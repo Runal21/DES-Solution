@@ -1,36 +1,19 @@
-{% extends "index.html"%}
-{%block main_content%}
-{%load static%}
-<style>
-    .fb-Submitted {
-        text-align: center;
-        margin-top: 50px;
-        padding: 50px;
-        border-radius: 10px;
-        color: #E3DAC9;
-    }    
-    
-    .fb-01 {
-        font-size: 36px;
-        font-weight: bold;
-        margin-bottom: 20px;
-    }
-    
-    .fb-Submitted p {
-        font-size: 18px;
-        color: white;
-        line-height: 1;
-        padding:17px;
-    }
-.fb-Submitted p:last-child {
-        margin-bottom: 0;
-    }
-</style>    
-<body>
-<div class="fb-Submitted">
-    <h1 class="fb-01">Feedback</h1>
-    <p>Feedback Submitted Successfully!</p>
-    <p>Thank you for your feedback.</p>
+{% extends "index.html" %}
+{% block title %}Feedback Received — DES Solution 2.0{% endblock %}
+
+{% block main_content %}
+<div class="des-container" style="max-width:640px;">
+  <div class="glass-card reveal" style="text-align:center; padding:3rem 2rem; margin-top:2rem;">
+    <span class="badge-pill badge-wet" style="margin-bottom:1rem;">Ticket Recorded</span>
+    <h1 style="font-size:2rem; margin-bottom:.75rem;">Thank You for Your Feedback</h1>
+    <p style="color:var(--text-secondary); line-height:1.65; margin-bottom:1.75rem;">
+      Your submission has been logged for municipal ward review. You can monitor officer replies on the Feedback Board or explore real-time ward compliance on the Command Center.
+    </p>
+    <div style="display:flex; justify-content:center; gap:.85rem; flex-wrap:wrap;">
+      <a href="{% url 'feedbackview' %}" class="btn btn-primary">View Feedback Board</a>
+      <a href="{% url 'dashboard' %}" class="btn btn-secondary">Command Center</a>
+      <a href="{% url 'home' %}" class="btn btn-secondary">Home</a>
+    </div>
+  </div>
 </div>
-</body>
-{%endblock main_content%}
+{% endblock %}

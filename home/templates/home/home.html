@@ -1,314 +1,253 @@
-{% extends "index.html"%}
-{%block main_content%}
-{%load static%}
+{% extends "index.html" %}
+{% load static %}
+
+{% block main_content %}
 <style>
-  /* General Styles */
- body {
-  font-family: 'Poppins', sans-serif;
-  margin: 0;
-  padding: 0;
- } 
-
- hr {
-   margin-top: 1rem;
-   margin-bottom: 1rem;
-   border: 0;
-   border-top: 1px solid rgba(0, 0, 0, 0.1);
- }
-
- /* Container Styles */
- .ind-container,
- .sing-container {
-   margin-bottom: 2rem;
- }
-
-.home-title,
-.subtitle-ind,
-.subtitle-sing {
-  font-weight: bold;
-  margin-bottom: 1rem;
-}
-
-/* Subtitle Styles */
-.subtitle-ind,
-.subtitle-sing {
-  color: white;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-.subtitle-ind,.subtitle-sing {
-  font-size: 20px;
-  font-weight: bold;
-  color: #333; /* Change color as needed */
-  text-align: center;
-  margin-bottom: 20px;
-  text-transform: uppercase;
-}
-
-.subtitle-ind,.subtitle-sing strong {
-  color:white; /* Change color as needed */
-}
-/* Style for the container */
-.ind-video-container,
-.sing-video-container {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 20px;
-  padding: 20px;
-  opacity: 0.7;
-  border-color: #8A3324;
-  transition: opacity 0.3s ease; /* Add transition for smooth effect */
-}
-
-/* Change opacity on hover */
-.ind-video-container:hover, .sing-video-container:hover {
-    opacity: 1;
-    color:#8A3324;
-
-}
-/* Style for each video link */
-.video-link {
-    position: relative;
-    width: 300px;
-    background-color: #fff;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-    border-radius: 8px;
-    overflow: hidden;
-    cursor: pointer;
-}
-
-.video-link p {
-    padding: 10px;
-    margin: 0;
+  .hero-section {
     text-align: center;
-    color: #333;
-}
+    padding: 46px 20px 36px;
+  }
+  .hero-title {
+    font-size: clamp(2.1rem, 4.5vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    margin: 18px auto 16px;
+    max-width: 900px;
+  }
+  .hero-sub {
+    color: var(--text-muted);
+    font-size: 1.08rem;
+    max-width: 720px;
+    margin: 0 auto 28px;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .stream-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin: 34px 0 46px;
+  }
+  @media (max-width: 1024px) {
+    .stream-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .stream-grid { grid-template-columns: 1fr; }
+  }
+  .stream-card {
+    position: relative;
+    overflow: hidden;
+    padding-top: 28px;
+  }
+  .stream-top-bar {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+  }
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 42px 0 18px;
+  }
+  .section-head h2 { margin: 0; font-size: 1.55rem; }
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .video-card {
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .video-play-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--emerald-bright);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .lessons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 18px;
+    margin-bottom: 36px;
+  }
+  .lessons-list { margin: 12px 0 0; padding-left: 18px; color: #cbd5e1; }
+  .lessons-list li { margin-bottom: 8px; }
 
-/* Video popup container */
-.video-popup {
+  .video-popup {
     display: none;
     position: fixed;
+    inset: 0;
     z-index: 9999;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.8);
-}
-
-.video-popup-content {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background-color: #fff;
-    border-radius: 8px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
-}
-
-.close-button {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    font-size: 24px;
-    color: white;
-    cursor: pointer;
-}
-/* Responsive styles */
-@media screen and (max-width: 768px) {
-    .ind-video-container, .sing-video-container {
-        padding: 10px;
-    }
-
-    .video-link {
-        width: calc(50% - 20px);
-    }
-}
-
-/* Lesson Styles */
-.india-lesson,
-.singapore-lesson{
-  margin-bottom: 1rem;
-  text-align:center;
-  font-size: 2.5rem;
-  line-height: 1.5;
-  font-weight: 100;
-  color: white;
-  font-style: oblique;
-  font-family: "EB Garamond"
-}
-
-.lessons-container {
-  max-width: 800px;
-  margin: 50px auto;
-  padding: 20px;
-  background-color: #fff;
-  border-radius: 8px;
-  opacity: 0.9;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-}
-
-.lessons-container h2 {
-  text-align: center;
-  color: #333;
-}
-
-.lessons-container ul {
-  list-style-type: none;
-  padding: 0;
-}
-
-.lessons-container ul li {
-  margin-bottom: 15px;
-}
-
-.lessons-container ul li strong {
-  font-weight: bold;
-}
-.inpdfformat {
-  font-family: 'Roboto', sans-serif;
-  font-weight: 545;
-  text-align: center;
-  margin: 20px;
-  color:white;
-}
-
-.inpdfformat p {
-  font-size: 18px;
-  margin: 10px 0;
-}
-
-.inpdfformat a {
-  display: block;
-  margin-top: 20px;
-  text-decoration: none;
-  color: white;
-  font-family: 'Roboto', sans-serif;
-  font-weight: 545;
-  font-size: 20px;
-  transition: color 0.3s ease;
-}
-
-.inpdfformat a:hover {
-  color: #E3DAC9;
-  text-decoration: none;
-  margin-right: 15px;
-}
-
-.contact-us-for-powerbi {
-  margin-top: 10px;
-  font-size: 16px;
-}
-
-.contact-us-for-powerbi a {
-  color:white;
-  text-decoration: none;
-}
-</style>
-<div class="ind-container">
-  <p class="subtitle-ind"><strong>India's website for waste management and recycling</strong></p>
-  
-  <!-- Video -->
-  <div class="ind-video-container">
-    <!-- Video link 1 -->
-    <div class="video-link" onclick="openVideo('https://www.youtube.com/embed/KHiHBuubsDE?si=H9h8B_bgk4NVHqAw')">
-      <p>How People Live On A Flaming Garbage Dump</p>
-    </div>
-    <!-- Video link 2 -->
-    <div class="video-link" onclick="openVideo('https://www.youtube.com/embed/LZ2giAaHNYU?si=H4kDlRIlDZbvYznb')">
-      <p>Bangalore: India's Silicon Valley is drowning in trash </p>
-    </div>
-    <!-- Video link 3 -->
-    <div class="video-link" onclick="openVideo('https://www.youtube.com/embed/tZEM5K72aVs?si=uQWLchBY0Pq8A_oN')">
-      <p>Inside the solution to India's waste problem</p>
-    </div>
-  </div>
-  
-  <div class="lessons-container">
-    <h2 class="india-lesson">Lessons Learned from Our Waste Management Journey in India</h2>
-    <ul>
-      <li><strong>Community Awareness:</strong> Engaging the community and raising awareness about waste management practices is crucial for success.</li>
-      <li><strong>Stakeholder Participation:</strong> Involving stakeholders such as residents, businesses, and local authorities fosters collaboration and sustainability.</li>
-      <li><strong>Effective Segregation:</strong> Proper segregation of waste at the source is essential to facilitate recycling and reduce landfill waste.</li>
-      <li><strong>Resource Recovery:</strong> Establishing resource recovery parks and composting facilities helps in recycling organic waste and reducing environmental impact.</li>
-      <li><strong>Upcycling and Innovation:</strong> Exploring innovative ways to upcycle waste materials into new products promotes sustainability and circular economy principles.</li>
-      <li><strong>Replication and Scalability:</strong> Successful waste management models can be replicated and scaled up to other regions, contributing to broader environmental conservation efforts.</li>
-    </ul>
-  </div>
-  <hr>
-</div>
-
-
-<div class="inpdfformat">
-  <p>Our Manual Work on India And Singapore Waste Historical Data</p>
-  <p>PowerBI Manual in PDF format</p>
-  <a href="static/home/DESSoln.pdf" type="application/pdf" width="100%" height="600px">Click here</a>
-  <p class="contact-us-for-powerbi">Want to know more<a href="{%url 'contact'%}">Contact Us</a></p>
-</div>
-
-
-<!-- Singapore -->
-<div class="sing-container">
-  <p class="subtitle-sing"><strong>Singapore's website for waste management and recycling</strong></p>
-  <div class="sing-video-container">
-    <!-- Video link 1 -->
-      <!-- Video -->
-    <div class="video-link" onclick="openVideo('https://www.youtube-nocookie.com/embed/r-q5V6LDxEY?si=ZObHusF8pmTvdyw8')">
-      <p>How Singapore fixed its big trash problem</p>
-    </div>
-    <!-- Video link 2 -->
-    <div class="video-link" onclick="openVideo('https://www.youtube.com/embed/1nicf4RjU00?si=q8aHPidBShbzJxmP')">
-      <p>How Singapore Handles Six Million Pounds of Trash Daily</p>
-    </div>
-    <!-- Video link 3 -->
-    <div class="video-link" onclick="openVideo('https://www.youtube.com/embed/jrOq9aAuW0M?si=mjpUBCXY3MIg20Ij')">
-      <p>How Singapore is tackling its huge garbage problem</p>
-    </div>
-  </div>
-
-  <!-- Video popup container -->
-  <div id="video-popup" class="video-popup">
-    <div class="video-popup-content">
-      <span class="close-button" onclick="closeVideo()">×</span>
-      <iframe id="video-player" width="560" height="315" frameborder="0" allowfullscreen></iframe>
-    </div>
-  </div>
-
-  <div class="lessons-container">
-    <h2 class="singapore-lesson">Lessons Learned from Our Waste Management Journey in Singapore</h2>
-    <ul>
-      <li><strong>Integrated Approach:</strong> Adopting an integrated approach combining legislation, education, and infrastructure development is key to successful waste management.</li>
-      <li><strong>Public Education:</strong> Educating the public about the importance of reducing, reusing, and recycling waste promotes sustainable behavior and reduces waste generation.</li>
-      <li><strong>Advanced Technologies:</strong> Investing in advanced technologies such as waste-to-energy plants and recycling facilities enhances waste processing efficiency and minimizes environmental impact.</li>
-      <li><strong>Circular Economy:</strong> Embracing the principles of a circular economy encourages resource conservation, product reuse, and material recycling, leading to sustainable waste management practices.</li>
-      <li><strong>Collaborative Partnerships:</strong> Collaborating with stakeholders including government agencies, private sector, and civil society organizations fosters innovation and enables holistic waste management solutions.</li>
-      <li><strong>Data-driven Decision Making:</strong> Utilizing data analytics and monitoring systems helps in identifying trends, optimizing waste collection routes, and improving overall waste management effectiveness.</li>
-    </ul>
-  </div>
-  
-</div>
-<script>
-  // Function to change opacity of the clicked container
-  function changeOpacity(container) {
-  container.style.opacity = '0.7'; // Set opacity to 0.7
-   }
-
-  // Function to open video popup
-   function openVideo(videoSrc) {
-  var videoPlayer = document.getElementById("video-player");
-  videoPlayer.src = videoSrc;
-  document.getElementById("video-popup").style.display = "flex";
-   }
-
-  // Function to close video popup
-   function closeVideo() {
-  document.getElementById("video-popup").style.display = "none";
-  var videoPlayer = document.getElementById("video-player");
-  videoPlayer.src = ""; // Reset video source to stop playback
+    background: rgba(2, 8, 6, 0.86);
+    backdrop-filter: blur(8px);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
   }
+  .video-popup.open { display: flex; }
+  .video-popup-content {
+    position: relative;
+    width: min(860px, 100%);
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+  }
+  .video-popup-content iframe { width: 100%; height: 100%; border: 0; }
+  .close-button {
+    position: absolute;
+    top: 10px; right: 14px;
+    z-index: 2;
+    background: rgba(6, 16, 13, 0.8);
+    color: #fff;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    width: 34px; height: 34px;
+    font-size: 20px;
+    cursor: pointer;
+  }
+</style>
 
+<section class="hero-section reveal">
+  <span class="pill-badge"><span class="pulse-dot"></span> India SWM Rules 2026 &bull; Real-Time Engine</span>
+  <h1 class="hero-title gradient-text">From Static Waste Reports to Live Compliance &amp; Telemetry</h1>
+  <p class="hero-sub">
+    <abbr title="DevEnviroSmart Solution 2.0" style="text-decoration:none; border-bottom:1px dotted var(--emerald-bright); cursor:help;">DES Solution 2.0</abbr> unifies Bulk Waste Generator (BWG) tracking, 4-stream daily ledgers, QR pickup manifests,
+    PostGIS smart-bin alerts, and a multimodal EN/HI/MR AI assistant.
+  </p>
+  <div class="hero-actions">
+    <a href="{% url 'dashboard' %}" class="btn-primary">Open Live Dashboard</a>
+    <a href="{% url 'chatbot' %}" class="btn-secondary">Try DES Agent AI</a>
+    <a href="{% url 'open_powerbi' %}" class="btn-secondary">Power BI Archive (PDF)</a>
+  </div>
+</section>
+
+<section class="stream-grid">
+  <div class="glass-card interactive stream-card reveal" style="--delay: 40ms;">
+    <div class="stream-top-bar" style="background: var(--wet);"></div>
+    <h3 style="margin:0 0 8px; color: var(--wet);">1. Wet Waste</h3>
+    <p style="margin:0; color: var(--text-muted); font-size:0.93rem;">Food &amp; garden organics routed to on-site composting, biomethanation, or EBWGR tracking.</p>
+  </div>
+  <div class="glass-card interactive stream-card reveal" style="--delay: 110ms;">
+    <div class="stream-top-bar" style="background: var(--dry);"></div>
+    <h3 style="margin:0 0 8px; color: var(--dry);">2. Dry Waste</h3>
+    <p style="margin:0; color: var(--text-muted); font-size:0.93rem;">Clean paper, plastics, metal &amp; glass tracked via digital QR handover manifests to MRFs.</p>
+  </div>
+  <div class="glass-card interactive stream-card reveal" style="--delay: 180ms;">
+    <div class="stream-top-bar" style="background: var(--sanitary);"></div>
+    <h3 style="margin:0 0 8px; color: var(--sanitary);">3. Sanitary Waste</h3>
+    <p style="margin:0; color: var(--text-muted); font-size:0.93rem;">Securely wrapped diapers &amp; sanitary items logged separately for safe municipal handling.</p>
+  </div>
+  <div class="glass-card interactive stream-card reveal" style="--delay: 250ms;">
+    <div class="stream-top-bar" style="background: var(--special);"></div>
+    <h3 style="margin:0 0 8px; color: var(--special);">4. Special Care</h3>
+    <p style="margin:0; color: var(--text-muted); font-size:0.93rem;">Batteries, bulbs, paint &amp; expired medicines isolated for authorized hazardous/e-waste centers.</p>
+  </div>
+</section>
+
+<div class="section-head reveal">
+  <div>
+    <span class="pill-badge">Field Context</span>
+    <h2 style="margin-top:8px;">India Waste Management Case Studies</h2>
+  </div>
+</div>
+<div class="video-grid">
+  <div class="glass-card interactive video-card reveal" style="--delay: 40ms;" onclick="openVideo('https://www.youtube.com/embed/KHiHBuubsDE?si=H9h8B_bgk4NVHqAw')">
+    <span class="video-play-tag">&#9654; Watch Case Study</span>
+    <h4 style="margin:0;">How People Live On A Flaming Garbage Dump</h4>
+  </div>
+  <div class="glass-card interactive video-card reveal" style="--delay: 110ms;" onclick="openVideo('https://www.youtube.com/embed/LZ2giAaHNYU?si=H4kDlRIlDZbvYznb')">
+    <span class="video-play-tag">&#9654; Watch Case Study</span>
+    <h4 style="margin:0;">Bangalore: India's Silicon Valley is Drowning in Trash</h4>
+  </div>
+  <div class="glass-card interactive video-card reveal" style="--delay: 180ms;" onclick="openVideo('https://www.youtube.com/embed/tZEM5K72aVs?si=uQWLchBY0Pq8A_oN')">
+    <span class="video-play-tag">&#9654; Watch Case Study</span>
+    <h4 style="margin:0;">Inside the Solution to India's Waste Problem</h4>
+  </div>
+</div>
+
+<div class="section-head reveal">
+  <div>
+    <span class="pill-badge">Global Benchmark</span>
+    <h2 style="margin-top:8px;">Singapore Waste Management Insights</h2>
+  </div>
+</div>
+<div class="video-grid">
+  <div class="glass-card interactive video-card reveal" style="--delay: 40ms;" onclick="openVideo('https://www.youtube-nocookie.com/embed/r-q5V6LDxEY?si=ZObHusF8pmTvdyw8')">
+    <span class="video-play-tag">&#9654; Watch Case Study</span>
+    <h4 style="margin:0;">How Singapore Fixed Its Big Trash Problem</h4>
+  </div>
+  <div class="glass-card interactive video-card reveal" style="--delay: 110ms;" onclick="openVideo('https://www.youtube.com/embed/1nicf4RjU00?si=q8aHPidBShbzJxmP')">
+    <span class="video-play-tag">&#9654; Watch Case Study</span>
+    <h4 style="margin:0;">How Singapore Handles Six Million Pounds of Trash Daily</h4>
+  </div>
+  <div class="glass-card interactive video-card reveal" style="--delay: 180ms;" onclick="openVideo('https://www.youtube.com/embed/jrOq9aAuW0M?si=mjpUBCXY3MIg20Ij')">
+    <span class="video-play-tag">&#9654; Watch Case Study</span>
+    <h4 style="margin:0;">How Singapore is Tackling Its Huge Garbage Problem</h4>
+  </div>
+</div>
+
+<div class="lessons-grid">
+  <div class="glass-card reveal">
+    <h3 style="margin:0 0 6px; color: var(--emerald-bright);">Lessons Learned — India</h3>
+    <ul class="lessons-list">
+      <li><strong>Effective Segregation:</strong> Strict 4-stream source separation prevents landfill contamination.</li>
+      <li><strong>Resource Recovery:</strong> On-site composting and biomethanation turn wet waste into value.</li>
+      <li><strong>Stakeholder Accountability:</strong> Digital BWG manifests link generators, collectors &amp; MRFs.</li>
+      <li><strong>Upcycling &amp; Circular Economy:</strong> Recovering dry recyclables lowers municipal haulage costs.</li>
+    </ul>
+  </div>
+  <div class="glass-card reveal" style="--delay: 100ms;">
+    <h3 style="margin:0 0 6px; color: var(--cyan);">Lessons Learned — Singapore</h3>
+    <ul class="lessons-list">
+      <li><strong>Integrated Legislation:</strong> Clear regulatory enforcement paired with operational infrastructure.</li>
+      <li><strong>Data-Driven Monitoring:</strong> Live telemetry &amp; fill-level analytics optimize collection routes.</li>
+      <li><strong>Advanced Technologies:</strong> Waste-to-energy and MRF automation reduce landfill dependency.</li>
+      <li><strong>Public &amp; Private Collaboration:</strong> Unified compliance standards across residential &amp; commercial hubs.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="glass-card reveal" style="text-align:center;">
+  <h3 style="margin:0 0 8px;">Legacy Power BI Historical Data Report (India &amp; Singapore)</h3>
+  <p style="color: var(--text-muted); margin:0 0 16px;">Need the original historical dataset PDF? Download it anytime below.</p>
+  <a href="{% static 'home/DESSoln.pdf' %}" target="_blank" class="btn-secondary">Open Power BI PDF Report</a>
+</div>
+
+<div id="video-popup" class="video-popup" onclick="if(event.target===this) closeVideo();">
+  <div class="video-popup-content">
+    <button type="button" class="close-button" onclick="closeVideo()" aria-label="Close Video">&times;</button>
+    <iframe id="video-player" allowfullscreen></iframe>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function openVideo(src) {
+    document.getElementById('video-player').src = src;
+    document.getElementById('video-popup').classList.add('open');
+  }
+  function closeVideo() {
+    document.getElementById('video-popup').classList.remove('open');
+    document.getElementById('video-player').src = '';
+  }
 </script>
 {% endblock %}

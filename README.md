@@ -1,99 +1,58 @@
-# DES Soln Django Project
+# DES Solution 2.0 (DevEnviroSmart Solution 2.0)
 
-DES Soln is a Django-based web platform designed to support waste management processes in India and Singapore. The website offers features like data analysis reports, informational articles, a chatbot assistant, forums, feedback forms, and more, aimed at educating users on sustainable waste practices.
+**DES Solution 2.0** revamps the original DES Soln Django portal into a live **India Solid Waste Management (SWM) Rules, 2026** compliance, geospatial telemetry, and multimodal/multilingual AI platform.
 
-## Table of Contents
+## What's New in 2.0 (Phase 1 MVP)
 
-- [Overview](#overview)
-- [Features](#features)
-- [Project Structure](#project-structure)
-- [Installation and Setup](#installation-and-setup)
-- [Usage](#usage)
-- [License](#license)
+1. **Compliance Engine (`compliance` app)**
+   - **Role-Based Access Control (RBAC):** `CITIZEN`, `BWG_ADMIN`, `WARD_OFFICER`, and `RECYCLER` roles (`UserProfile`).
+   - **Bulk Waste Generator (BWG) Eligibility Engine:** Automatic evaluation against India SWM 2026 thresholds (`>= 20,000 sqm` built-up area, `>= 40,000 L/day` water consumption, or `>= 100 kg/day` waste) via `POST /api/v1/bwg/eligibility-check/`.
+   - **4-Stream Daily Waste Ledger:** Segregated tracking for **Wet**, **Dry**, **Sanitary**, and **Special Care** (domestic hazardous) streams plus unsegregated waste, purity percentages, and CSV compliance exports (`GET /api/v1/analytics/ward-summary/`).
+   - **Digital QR Pickup Manifests & EBWGR Audit Logs:** Immutable `ManifestAuditLog` transitions (`CREATED -> PICKED_UP -> RECEIVED_AT_MRF -> VERIFIED / REJECTED`), on-demand PNG QR codes (`GET /api/v1/manifests/<uuid>/qr/`), and wet-waste Extended Bulk Waste Generator Responsibility (`WetWasteProcessingLog`) tracking.
 
-## Overview
+2. **PostGIS Telemetry & Async Alerts (`telemetry` app)**
+   - Spatial `SmartBin` (`PointField(srid=4326)`), vehicle GPS, and weighbridge telemetry ingestion (`POST /api/v1/telemetry/bin/`).
+   - Geospatial radius lookup via PostGIS (`GET /api/v1/bins/nearby/?lat=...&lng=...&radius_km=...`).
+   - Asynchronous **Celery + Redis** alert pipeline (`process_telemetry_alerts`) triggering `BIN_OVERFLOW` (`>= 85%` fill) and `ROUTE_DEVIATION` alerts.
 
-**DES Soln** is a web application built to educate and assist both businesses and individuals with waste management practices in India and Singapore. Using Django as the backend framework, the platform includes a range of features such as a chatbot (DES Agent), PowerBI data analysis reports, educational articles, a community forum, and user feedback options.
+3. **Multimodal & Multilingual AI (`desagent` app)**
+   - Photo + text 4-stream waste classification and guidance grounded in India SWM Rules 2026, Plastic EPR, and E-Waste Rules in **English (`en`)**, **Hindi (`hi`)**, and **Marathi (`mr`)** via `POST /api/v1/desagent/query/` and `/desagent-chatbot`.
 
-## Features
+4. **2026 Animated Glassmorphic UI & Module Fixes**
+   - Unified dark eco-tech glassmorphic UI (`static/css/des2026.css`, `static/js/des2026.js`), custom 4-stream vector emblem (`des2_logo.svg`) with hover full-form popover (**DevEnviroSmart Solution 2.0**), interactive Command Center (`/dashboard/`), and bug fixes across `home`, `article`, `forumpost`, and `feedback` modules.
 
-1. **Data Analysis with PowerBI**: Access detailed reports on historical waste data for India and Singapore, available in PDF format for easy viewing and download.
-2. **DES Agent (Chatbot)**: An AI-driven assistant to answer user questions and provide information on various waste management topics.
-3. **Informative Articles**: A section dedicated to educating users on waste management best practices, challenges, and regulatory frameworks.
-4. **Community Forum**: A discussion board where users can ask questions, share knowledge, and discuss waste management topics.
-5. **Feedback Form**: Allows users to submit feedback on the platform’s services, helping to improve user experience.
-6. **Contact Us Page**: Provides a way for users to reach out for further support or inquiries.
+## Local Setup (PostgreSQL + PostGIS + Redis + Celery)
 
-## Project Structure
-
-Here’s an overview of the main directories in the project:
-
-- **DES DA**: Contains PowerBI PDF reports and resources related to data analysis.
-- **DESSoln**: Core functionality and configurations for the DES Soln platform.
-- **article**: Manages articles that provide educational content on waste management.
-- **desagent**: Contains the code for the DES Agent (chatbot), which answers user queries.
-- **feedback**: Handles the feedback form functionality.
-- **forumpost**: Manages forum posts, enabling user discussions.
-- **home**: Contains templates and views for the homepage and general navigation.
-- **static**: Houses static files such as CSS, JavaScript, and images used throughout the website.
-
-Other files:
-- **README.md**: Documentation for the project.
-- **manage.py**: Django’s management script for various administrative tasks.
-
-## Installation and Setup
-
-### Prerequisites
-
-- Python 3.x
-- Django
-- Postgresql
-
-### Installation Steps
-
-1. **Clone the repository**:
+1. **Prerequisites:** Python 3.12+, PostgreSQL 17 with PostGIS enabled (`CREATE EXTENSION postgis;`), and Redis (`127.0.0.1:6379`).
+2. **Environment & Dependencies:**
    ```bash
-   git clone https://github.com/yourusername/des-soln.git
-   cd des-soln
-   ```
-
-2. **Install dependencies**:
-   ```bash
+   python -m venv .venv
+   # Activate venv, then:
    pip install -r requirements.txt
+   copy .env.example .env
    ```
-
-3. **Apply migrations**:
+3. **Database Migrations & Demo Data:**
    ```bash
    python manage.py migrate
+   python manage.py seed_demo_data
+   python manage.py collectstatic --noinput
    ```
-
-4. **Create a superuser**:
+4. **Run Background Worker & Server:**
    ```bash
-   python manage.py createsuperuser
+   celery -A DESSoln worker --pool=solo -l info
+   python manage.py runserver 127.0.0.1:8000
    ```
+   *(Or run `start_dev.bat` on Windows to launch Redis, Celery, and Django together.)*
 
-5. **Start the server**:
+5. **Run Verification Suite:**
    ```bash
-   python manage.py runserver
+   pytest -v
    ```
 
-6. **Access the website**:
-   Open your browser and navigate to `http://127.0.0.1:8000` to view the application.
-
-## Usage
-
-- **Homepage**: Get an overview of DES Soln’s mission and navigate to various sections of the website.
-- **Data Analysis (DES DA)**: View PowerBI-generated reports in PDF format, detailing waste management data for India and Singapore.
-- **DES Agent (Chatbot)**: Use the chatbot to ask questions and get immediate answers on waste management topics.
-- **Articles**: Explore articles on topics like sustainable practices, recycling, and environmental regulations.
-- **Forum**: Participate in discussions, ask questions, and share insights within the waste management community.
-- **Feedback**: Provide feedback on your experience and suggest improvements for the platform.
-- **Contact Us**: Reach out for more information or to get in touch with the DES Soln team.
+## Demo Accounts (from `seed_demo_data`)
+- **Ward Officer (Staff):** `admin` / `Admin1234!`
+- **BWG Admin:** `bwg_demo` / `Pass1234!`
+- **Citizen:** `citizen_demo` / `Pass1234!`
 
 ## License
-
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-
-
-

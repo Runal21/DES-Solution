@@ -1,84 +1,54 @@
-{% extends "index.html"%}
-{%block main_content%}
-{%load static%}
-<style>
-    /* Feedback Form Styles */
-.feedbackform_content {
-    max-width: 500px;
-    margin: 0 auto;
-    padding: 20px;
-    background-color: #f9f9f9;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-}
+{% extends "index.html" %}
+{% block title %}Submit Feedback — DES Solution 2.0{% endblock %}
 
-.fb-form-title {
-    font-size: 24px;
-    font-weight: bold;
-    color: #333;
-    margin-bottom: 20px;
-}
+{% block main_content %}
+<div class="des-container" style="max-width:740px;">
+  <section class="page-head reveal">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:1rem;">
+      <div>
+        <span class="eyebrow">Citizen Voice</span>
+        <h1 style="margin-top:.55rem;">Submit Ward Feedback</h1>
+        <p class="subtitle">Report missed pickups, bin overflows, or service suggestions directly to ward officers.</p>
+      </div>
+      <a href="{% url 'feedbackview' %}" class="btn btn-secondary">View All Feedback</a>
+    </div>
+  </section>
 
-.feedbackform_content label {
-    font-weight: bold;
-}
-
-.feedbackform_content input[type="text"],
-.feedbackform_content textarea {
-    width: 100%;
-    padding: 10px;
-    margin-bottom: 20px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    box-sizing: border-box;
-}
-
-.feedbackform_content textarea {
-    height: 150px;
-}
-
-.feedbackform_content button[type="submit"] {
-    background-color: #007bff;
-    color: #fff;
-    border: none;
-    padding: 10px 20px;
-    font-size: 16px;
-    border-radius: 4px;
-    cursor: pointer;
-}
-
-.feedbackform_content button[type="submit"]:hover {
-    background-color: #0056b3;
-}
-
-/* Feedback Link Styles */
-.feedback-link {
-    display: block;
-    margin-top: 20px;
-    font-size: 16px;
-    color: #007bff;
-    text-decoration: none;
-}
-
-.feedback-link:hover {
-    text-decoration: underline;
-}
-
-</style>
-{% if user.is_authenticated and not user.is_staff %}
-<form method="POST" enctype="multipart/form-data" class="feedbackform_content">
+  {% if user.is_authenticated and not user.is_staff %}
+  <form method="post" action="{% url 'feedbackform' %}" class="glass-card reveal" style="display:flex; flex-direction:column; gap:1.1rem;">
     {% csrf_token %}
-    <h2 class="fb-form-title">Feedback Form</h2>
-    <label for="fb_uname ">UserName : </label><br>
-    <input type="text" id="fb_uname" name="fb_uname" required><br><br>
+    <div>
+      <label for="fb_uname" class="des-label">Username</label>
+      <input type="text" id="fb_uname" name="fb_uname" class="des-input" value="{{ user.username }}" readonly required>
+    </div>
 
-    <label for="fb_email">Email : </label><br>
-    <input type="text" id="fb_email" name="fb_email"required><br><br>
+    <div>
+      <label for="fb_email" class="des-label">Email Address</label>
+      <input type="email" id="fb_email" name="fb_email" class="des-input" value="{{ user.email }}" placeholder="you@example.com" required>
+    </div>
 
-    <label for="fb_content">Content:</label><br>
-    <textarea id="content" name="fb_content" rows="10" cols="50" required></textarea><br><br>
+    <div>
+      <label for="fb_content" class="des-label">Feedback / Issue Description</label>
+      <textarea id="fb_content" name="fb_content" rows="5" class="des-input" placeholder="Include ward code, street landmark, or bin ID if applicable..." required></textarea>
+    </div>
 
-    <button type="submit">Submit Feedback</button>
-</form>
-{%endif%}
+    <div style="display:flex; gap:.8rem; flex-wrap:wrap;">
+      <button type="submit" class="btn btn-primary">Send Feedback</button>
+      <a href="{% url 'feedbackview' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+  {% elif user.is_staff %}
+  <div class="glass-card reveal" style="text-align:center; padding:2.5rem;">
+    <h3>Staff Officer View</h3>
+    <p style="color:var(--text-muted); margin:.5rem 0 1.25rem;">Staff accounts respond to citizen tickets from the Feedback Board.</p>
+    <a href="{% url 'feedbackview' %}" class="btn btn-primary">Go to Feedback Board</a>
+  </div>
+  {% else %}
+  <div class="glass-card reveal" style="text-align:center; padding:2.5rem;">
+    <h3>Sign In Required</h3>
+    <p style="color:var(--text-muted); margin:.5rem 0 1.25rem;">Please log in with your citizen account to submit tracked ward feedback.</p>
+    <a href="{% url 'login' %}" class="btn btn-primary">Login to Continue</a>
+  </div>
+  {% endif %}
+</div>
 {% endblock %}
